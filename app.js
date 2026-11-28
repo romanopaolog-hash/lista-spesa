@@ -1,14 +1,7 @@
 let db, itemsRef;
 
-const CATEGORIES = [
-    { id: 'Ortofrutta', label: 'Ortofrutta', icon: 'apple' },
-    { id: 'Frigo e Latticini', label: 'Frigo e Latticini', icon: 'snowflake' },
-    { id: 'Dispensa', label: 'Dispensa', icon: 'package' },
-    { id: 'Carne e Pesce', label: 'Carne e Pesce', icon: 'fish' },
-    { id: 'Casa e Pulizia', label: 'Casa e Pulizia', icon: 'home' },
-    { id: 'Altro', label: 'Altro', icon: 'layers' }
-];
-const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
+// Campo richiesto dalle regole Firebase anche per i prodotti senza reparto.
+const DEFAULT_CATEGORY = 'Altro';
 
 let purchaseHistory = {};
 let hiddenFrequent = {};
@@ -22,7 +15,6 @@ let deferredInstallPrompt = null;
 
 // Elementi DOM
 const itemInput = document.getElementById('item-input');
-const entryOptions = document.getElementById('entry-options');
 const noteInput = document.getElementById('note-input');
 const itemQtySpan = document.getElementById('item-qty');
 const increaseQtyBtn = document.getElementById('increase-qty');
@@ -35,7 +27,6 @@ const pendingContainer = document.getElementById('pending-container');
 const boughtList = document.getElementById('bought-list');
 const pendingCount = document.getElementById('pending-count');
 const boughtCount = document.getElementById('bought-count');
-const categorySelect = document.getElementById('category-select');
 const syncStatusEl = document.getElementById('sync-status');
 const syncDotEl = document.getElementById('sync-dot');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -175,21 +166,7 @@ document.addEventListener('visibilitychange', async () => {
     }
 });
 
-// ---------- Selettore Reparti & Quantità ----------
-for (const category of CATEGORIES) {
-    const option = new Option(category.label, category.id);
-    const icon = createLucideIcon(category.icon);
-    icon.setAttribute('aria-hidden', 'true');
-    option.prepend(icon);
-    categorySelect.add(option);
-}
-categorySelect.value = 'Altro';
-categorySelect.addEventListener('change', () => {
-    const category = CATEGORIES[categorySelect.selectedIndex];
-    document.querySelector('.category-symbol').replaceChildren(createLucideIcon(category.icon));
-    refreshIcons();
-});
-
+// ---------- Quantità ----------
 increaseQtyBtn.addEventListener('click', () => {
     currentQty++;
     itemQtySpan.textContent = currentQty;
@@ -219,7 +196,7 @@ function resetInputs() {
 
 function addItem() {
     const name = formatItemName(itemInput.value);
-    const note = entryOptions.open ? noteInput.value.trim() : '';
+    const note = noteInput.value.trim();
     if (!name) return;
 
     for (const key in latestItems) {
@@ -233,9 +210,9 @@ function addItem() {
 
     const payload = {
         name: name,
-        quantity: entryOptions.open ? currentQty : 1,
+        quantity: currentQty,
         bought: false,
-        category: entryOptions.open ? categorySelect.value : 'Altro'
+        category: DEFAULT_CATEGORY
     };
     if (note) {
         payload.note = note;
@@ -310,7 +287,7 @@ function renderFrequentProducts() {
         const key = productKey(item.name);
         const previous = products.get(key);
         if (previous) previous.count++;
-        else products.set(key, {name: item.name, category: item.category, count: 1});
+        else products.set(key, {name: item.name, count: 1});
     }
     const ranked = [...products.values()].filter(product => !hiddenFrequent[frequentId(product.name)]).sort((a, b) =>
         b.count - a.count || a.name.localeCompare(b.name, 'it'));
@@ -370,7 +347,7 @@ function addFrequentProduct(product) {
             name: formatItemName(product.name),
             quantity: 1,
             bought: false,
-            category: CATEGORY_IDS.includes(product.category) ? product.category : 'Altro'
+            category: DEFAULT_CATEGORY
         };
 
         itemsRef?.push(payload).catch(shoppingError);
@@ -464,11 +441,6 @@ function renderItems(data) {
     pendingContainer.innerHTML = '';
     boughtList.innerHTML = '';
 
-    const groupedPending = {};
-    CATEGORIES.forEach((cat) => {
-        groupedPending[cat.id] = [];
-    });
-
     let pCount = 0;
     let bCount = 0;
 
@@ -480,51 +452,16 @@ function renderItems(data) {
             boughtList.appendChild(createItemElement(id, item));
             bCount++;
         } else {
-            const cat = CATEGORY_IDS.includes(item.category) ? item.category : 'Altro';
-            groupedPending[cat].push({ id, item });
+            pendingContainer.appendChild(createItemElement(id, item));
             pCount++;
         }
     }
 
     if (pCount === 0) {
-        const empty = document.createElement('div');
+        const empty = document.createElement('li');
         empty.className = 'empty-state';
         empty.textContent = bCount ? 'Spesa completata!' : 'La lista è vuota. Aggiungi il primo prodotto.';
         pendingContainer.appendChild(empty);
-    } else {
-        CATEGORIES.forEach((cat) => {
-            const entries = groupedPending[cat.id];
-            if (entries.length === 0) return;
-
-            const groupDiv = document.createElement('div');
-            groupDiv.className = 'category-group';
-
-            const groupHeader = document.createElement('div');
-            groupHeader.className = 'category-group-header';
-
-            const titleWrap = document.createElement('span');
-            titleWrap.className = 'category-group-title';
-            titleWrap.appendChild(createLucideIcon(cat.icon));
-            const titleText = document.createElement('span');
-            titleText.textContent = cat.label;
-            titleWrap.appendChild(titleText);
-
-            const countSpan = document.createElement('span');
-            countSpan.textContent = `${entries.length}`;
-
-            groupHeader.appendChild(titleWrap);
-            groupHeader.appendChild(countSpan);
-
-            const ul = document.createElement('ul');
-            ul.className = 'shopping-list';
-            entries.forEach(({ id, item }) => {
-                ul.appendChild(createItemElement(id, item));
-            });
-
-            groupDiv.appendChild(groupHeader);
-            groupDiv.appendChild(ul);
-            pendingContainer.appendChild(groupDiv);
-        });
     }
 
     pendingCount.textContent = pCount;
