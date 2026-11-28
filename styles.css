@@ -1,13 +1,13 @@
 :root {
-    --primary-color: #1f6f4a;
-    --primary-hover: #175739;
-    --primary-soft: #e6f2ec;
-    --bg-color: #f3f2ed;
+    --primary-color: #345943;
+    --primary-hover: #244530;
+    --primary-soft: #e8eee4;
+    --bg-color: #f6f1e8;
     --card-bg: #ffffff;
-    --surface-bg: #f7f7f4;
-    --text-color: #1c221e;
-    --text-muted: #667068;
-    --border-color: #e4e3dc;
+    --surface-bg: #f8f6ef;
+    --text-color: #292f28;
+    --text-muted: #60695e;
+    --border-color: #deddd0;
     --qty-bg: #edf4f0;
     --badge-bg: #e6efe9;
     --danger-color: #c93b32;
@@ -26,9 +26,9 @@
     --primary-color: #4caf78;
     --primary-hover: #5ec48b;
     --primary-soft: #1c3326;
-    --bg-color: #121212;
-    --card-bg: #1e1e1e;
-    --surface-bg: #262626;
+    --bg-color: #191e1a;
+    --card-bg: #222923;
+    --surface-bg: #29312b;
     --text-color: #f3f4f6;
     --text-muted: #a1a7a3;
     --border-color: #2f2f2f;
@@ -1028,3 +1028,49 @@ h1 {
 .profile-photo-picker span { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; color: var(--primary-color); background: var(--primary-soft); font-weight: 600; }
 .profile-photo-picker:focus-within span { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 .profile-photo-picker:has(input:disabled) { opacity: .55; }
+
+/* Toni della cucina e bordo a quadretti delle schede principali. */
+:root {
+    --heading-font: Georgia, "Times New Roman", serif;
+    --cover: #345943;
+    --linen: rgba(255, 250, 230, .12);
+    --clay: #87472f;
+    --clay-soft: #f7e9dc;
+}
+:root[data-theme="dark"] { --cover: #314b3a; --clay: #efb79a; --clay-soft: #3c302a; }
+body { background-image: radial-gradient(ellipse at top, var(--surface-bg), transparent 68%); }
+.auth-title, .onboarding-title, .pending-title, .entry-title, .section-title,
+.favorites-title, .drawer-title, #profile-title, #app-family-name {
+    font-family: var(--heading-font); font-weight: 500; letter-spacing: -.035em; text-transform: none;
+}
+.app-header, .auth-header {
+    background: var(--cover); color: #fffaf0; position: relative;
+    border-radius: 20px; padding: 22px 16px 29px; overflow: hidden;
+}
+.app-header::after, .auth-header::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 9px;
+    background-image: repeating-linear-gradient(90deg, var(--linen) 0 5px, transparent 5px 10px),
+                      repeating-linear-gradient(0deg, var(--linen) 0 5px, transparent 5px 10px);
+}
+.app-header h1, .auth-header h1 { color: inherit; }
+#app-family-name { font-size: clamp(1.35rem, 4.5vw, 1.85rem); }
+.app-header .eyebrow { color: #e1ead8; font-size: .61rem; letter-spacing: .14em; }
+.brand-icon-wrap { background: #f2e8cf; color: #345943; box-shadow: none; border-radius: 50%; }
+.auth-header { margin-bottom: 22px; }
+.auth-title { font-size: clamp(1.75rem, 7vw, 2.45rem); white-space: normal; }
+.auth-subtitle { color: #ecf0e2; margin-bottom: 0; }
+.input-card { padding: clamp(14px, 3vw, 22px); gap: 12px; }
+.entry-title, .favorites-title { font-size: 1.25rem; margin: 0 0 4px; }
+.favorites-section { background: var(--clay-soft); }
+.favorites-title { color: var(--clay); margin-bottom: 12px; }
+.frequent-chip { background: var(--card-bg); }
+.section-title { font-size: 1.5rem; }
+.section-header { margin-top: 24px; }
+.category-group-header { color: var(--primary-color); background: var(--primary-soft); border-radius: 10px; padding: 8px 12px; }
+.shopping-item { padding-block: 12px; }
+.empty-state { background: var(--surface-bg); }
+:where(button, summary):focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+@media (max-width: 380px) {
+    .app-header { padding-inline: 10px; }
+    .header-controls, .header-brand { gap: 5px; }
+}
