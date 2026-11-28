@@ -2,6 +2,7 @@ let db, itemsRef;
 
 // Campo richiesto dalle regole Firebase anche per i prodotti senza reparto.
 const DEFAULT_CATEGORY = 'Altro';
+const FREQUENT_PREVIEW_LIMIT = 5;
 
 let purchaseHistory = {};
 let hiddenFrequent = {};
@@ -296,7 +297,7 @@ function renderFrequentProducts() {
     const extra = document.getElementById('frequent-extra');
     bar.replaceChildren();
     extra.replaceChildren();
-    more.hidden = ranked.length <= 6;
+    more.hidden = ranked.length <= FREQUENT_PREVIEW_LIMIT;
     if (more.hidden) more.open = false;
     if (!ranked.length) bar.textContent = 'I prodotti acquistati appariranno qui.';
     for (const [index, product] of ranked.entries()) {
@@ -323,7 +324,7 @@ function renderFrequentProducts() {
             if (ref) ref.set(true).catch(shoppingError);
         };
         chip.append(button, remove);
-        (index < 6 ? bar : extra).append(chip);
+        (index < FREQUENT_PREVIEW_LIMIT ? bar : extra).append(chip);
     }
 }
 
