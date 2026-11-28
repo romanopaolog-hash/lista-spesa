@@ -456,33 +456,7 @@ function createItemElement(id, item) {
     return li;
 }
 
-const shoppingWidget = document.getElementById('shopping-widget');
-document.getElementById('shopping-widget-open').onclick = () => shoppingWidget.showModal();
-document.getElementById('shopping-widget-close').onclick = () => shoppingWidget.close();
-
-function renderShoppingWidget(data) {
-    const list = shoppingWidget.querySelector('ul');
-    list.replaceChildren();
-    for (const item of Object.values(data)) {
-        if (item.bought) continue;
-        const row = document.createElement('li');
-        const name = document.createElement('strong');
-        name.textContent = item.name;
-        const quantity = document.createElement('span');
-        quantity.textContent = '×' + item.quantity;
-        row.append(name, quantity);
-        if (item.note) {
-            const note = document.createElement('small');
-            note.textContent = item.note;
-            row.append(note);
-        }
-        list.append(row);
-    }
-    shoppingWidget.querySelector('p').hidden = list.childElementCount > 0;
-}
-
 function renderItems(data) {
-    renderShoppingWidget(data);
     pendingContainer.innerHTML = '';
     boughtList.innerHTML = '';
 
