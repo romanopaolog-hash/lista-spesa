@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css?v=lista-semplice">
+    <link rel="stylesheet" href="styles.css?v=area-famiglia">
     <!-- Firebase SDK compat (Auth + Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
@@ -326,67 +326,65 @@
 ══════════════════════════════════════════ -->
 <div id="members-overlay" class="drawer-overlay" aria-hidden="true"></div>
 <div id="members-drawer" class="members-drawer" role="dialog" aria-modal="true" aria-labelledby="area-title" aria-hidden="true" inert>
-    <div class="drawer-header">
+    <div class="drawer-header drawer-top">
         <h2 id="area-title" class="drawer-title">Area riservata</h2>
         <button type="button" id="close-drawer-btn" class="icon-btn" aria-label="Chiudi pannello">
-            <i data-lucide="x"></i>
+            <span aria-hidden="true">×</span>
         </button>
     </div>
     <div class="drawer-body">
-        <div class="area-actions">
-            <button type="button" class="area-action open-profile"><i data-lucide="user"></i> Il mio profilo</button>
-            <button type="button" class="area-action" id="theme-toggle-btn"></button>
-        </div>
-        <h3 class="drawer-title"><i data-lucide="users"></i> Famiglia</h3>
-        <!-- Nome famiglia + codice -->
-        <div class="drawer-section">
-            <div class="drawer-family-name" id="drawer-family-name">—</div>
+        <section class="drawer-family-card" aria-labelledby="drawer-family-name">
+            <div class="drawer-family-heading">
+                <span class="drawer-family-icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                <h3 class="drawer-family-name" id="drawer-family-name">Famiglia</h3>
+            </div>
             <div class="invite-code-row">
                 <div class="invite-code-block">
                     <span class="invite-code-label">Codice di invito</span>
                     <span class="invite-code-value" id="drawer-invite-code">—</span>
                 </div>
-                <button type="button" id="copy-code-btn" class="copy-btn" aria-label="Copia codice">
-                    <i data-lucide="copy"></i>
+                <button type="button" id="copy-code-btn" class="copy-btn" aria-label="Copia codice di invito">
+                    <i data-lucide="copy" aria-hidden="true"></i> Copia
                 </button>
             </div>
-        </div>
+        </section>
 
-        <!-- Membri approvati -->
-        <div class="drawer-section">
-            <h3 class="drawer-section-title">
-                <i data-lucide="check-circle" aria-hidden="true"></i>
-                Membri
-            </h3>
-            <ul id="members-list" class="members-list"></ul>
-        </div>
-
-        <!-- Richieste in attesa (solo admin) -->
-        <div class="drawer-section" id="pending-requests-section" style="display:none;">
-            <h3 class="drawer-section-title">
+        <section class="drawer-section drawer-requests" id="pending-requests-section" style="display:none;" aria-labelledby="drawer-requests-title">
+            <h3 class="drawer-section-title" id="drawer-requests-title">
                 <i data-lucide="clock" aria-hidden="true"></i>
                 Richieste in attesa
             </h3>
             <ul id="pending-requests-list" class="members-list"></ul>
-        </div>
+        </section>
 
-        <div id="push-section" class="drawer-section" hidden>
-            <button type="button" id="push-btn" class="btn-secondary btn-full">Attiva notifiche su questo dispositivo</button>
-            <p id="push-status" role="status"></p>
-        </div>
-        <!-- Azioni -->
-        <div class="drawer-section">
-            <button type="button" id="delete-all-btn" class="danger-btn btn-full"><i data-lucide="trash-2"></i> Svuota la lista della spesa</button>
-        </div>
-        <div class="drawer-section">
-            <button type="button" id="leave-family-btn" class="btn-danger-outline btn-full">
-                <i data-lucide="log-out"></i>
-                <span>Esci dalla famiglia</span>
-            </button>
-            <button type="button" id="app-signout-btn" class="text-muted-btn" style="margin-top:8px; width:100%;">
-                <i data-lucide="log-out"></i> Disconnetti account
-            </button>
-        </div>
+        <section class="drawer-section" aria-labelledby="drawer-members-title">
+            <h3 class="drawer-section-title" id="drawer-members-title">Membri</h3>
+            <ul id="members-list" class="members-list"></ul>
+        </section>
+
+        <section class="drawer-section" aria-labelledby="drawer-settings-title">
+            <h3 class="drawer-section-title" id="drawer-settings-title">Profilo e preferenze</h3>
+            <div class="drawer-menu">
+                <button type="button" class="area-action open-profile"><i data-lucide="user" aria-hidden="true"></i> Il mio profilo</button>
+                <button type="button" class="area-action" id="theme-toggle-btn"></button>
+                <div id="push-section" hidden>
+                    <button type="button" id="push-btn" class="area-action"><i data-lucide="bell" aria-hidden="true"></i> Attiva notifiche su questo dispositivo</button>
+                    <p id="push-status" role="status"></p>
+                </div>
+                <button type="button" id="app-signout-btn" class="area-action"><i data-lucide="log-out" aria-hidden="true"></i> Disconnetti account</button>
+            </div>
+        </section>
+
+        <section class="drawer-section drawer-management" aria-labelledby="drawer-management-title">
+            <h3 class="drawer-section-title" id="drawer-management-title">Gestione della famiglia</h3>
+            <div class="drawer-menu">
+                <button type="button" id="delete-all-btn" class="area-action"><i data-lucide="trash-2" aria-hidden="true"></i> Svuota la lista della spesa</button>
+                <button type="button" id="leave-family-btn" class="area-action">
+                    <i data-lucide="door-open" aria-hidden="true"></i>
+                    <span>Esci dalla famiglia</span>
+                </button>
+            </div>
+        </section>
     </div>
 </div>
 
