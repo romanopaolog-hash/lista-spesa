@@ -1,9 +1,9 @@
-const CACHE_NAME = 'lista-spesa-v9';
+const CACHE_NAME = 'lista-spesa-v10';
 
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './styles.css',
+    './styles.css?v=quaderno2',
     './app.js',
     './firebase-config.js',
     './family.js',
@@ -18,7 +18,7 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(STATIC_ASSETS))
+            .then((cache) => cache.addAll(STATIC_ASSETS.map(asset => new Request(asset, {cache: "reload"}))))
             .then(() => self.skipWaiting())
     );
 });
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
 
     // Strategia Network-First solo per gli asset statici locali
     event.respondWith(
-        fetch(request)
+        fetch(request, {cache: "no-cache"})
             .then((networkResponse) => {
                 if (networkResponse && networkResponse.ok) {
                     const responseClone = networkResponse.clone();
