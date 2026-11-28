@@ -1,10 +1,10 @@
-const CACHE_NAME = 'lista-spesa-v10';
+const CACHE_NAME = 'lista-spesa-v11';
 
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './styles.css?v=quaderno2',
-    './app.js',
+    './styles.css?v=mercato1',
+    './app.js?v=mercato1',
     './firebase-config.js',
     './family.js',
     './profile.js',

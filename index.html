@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css?v=quaderno2">
+    <link rel="stylesheet" href="styles.css?v=mercato1">
     <!-- Firebase SDK compat (Auth + Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
@@ -246,67 +246,73 @@
                     <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
             </div>
+            <div class="basket-progress" id="basket-progress" hidden>
+                <label for="basket-meter" id="basket-caption"></label>
+                <progress id="basket-meter" max="1" value="0"></progress>
+            </div>
         </header>
 
         <!-- Scheda Inserimento -->
-        <section class="input-card" aria-label="Aggiungi prodotto">
-            <h2 class="entry-title">Aggiungi un prodotto</h2>
-            <div class="input-row-main">
-                <div class="input-field-wrap">
-                    <input type="text" id="item-input" maxlength="160" placeholder="Es. latte, pane, detersivo..." autocomplete="off" enterkeyhint="done">
+        <details class="entry-panel">
+            <summary><span class="entry-plus" aria-hidden="true">+</span> Aggiungi un prodotto <span class="entry-chevron" aria-hidden="true"></span></summary>
+            <div class="input-card">
+                <div class="input-row-main">
+                    <div class="input-field-wrap">
+                        <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Es. latte, pane, detersivo…" autocomplete="off" enterkeyhint="done">
+                    </div>
+                    <div class="quantity-controls" aria-label="Quantità">
+                        <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><i data-lucide="minus"></i></button>
+                        <span id="item-qty" aria-live="polite">1</span>
+                        <button type="button" id="increase-qty" aria-label="Aumenta quantità"><i data-lucide="plus"></i></button>
+                    </div>
                 </div>
-                <div class="quantity-controls" aria-label="Quantità">
-                    <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><i data-lucide="minus"></i></button>
-                    <span id="item-qty" aria-live="polite">1</span>
-                    <button type="button" id="increase-qty" aria-label="Aumenta quantità"><i data-lucide="plus"></i></button>
+                <div class="input-row-secondary">
+                    <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
+                    <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota opzionale (es. 500 g, bio)" autocomplete="off">
+                </div>
+                <div class="category-field">
+                    <label for="category-select">Reparto</label>
+                    <div class="category-control">
+                        <span class="category-symbol" aria-hidden="true"><i data-lucide="layers"></i></span>
+                        <select id="category-select"></select>
+                        <span class="category-chevron" aria-hidden="true"></span>
+                    </div>
+                </div>
+                <div class="input-actions">
+                    <button type="button" id="add-btn"><i data-lucide="plus"></i><span>Aggiungi</span></button>
                 </div>
             </div>
-            <div class="input-row-secondary">
-                <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
-                <input type="text" id="note-input" maxlength="500" placeholder="Nota opzionale (es. 500g, bio)" autocomplete="off">
-            </div>
-            <div class="category-field">
-                <label for="category-select">Reparto</label>
-                <div class="category-control">
-                    <span class="category-symbol" aria-hidden="true"><i data-lucide="layers"></i></span>
-                    <select id="category-select"></select>
-                    <span class="category-chevron" aria-hidden="true"></span>
-                </div>
-            </div>
-            <div class="input-actions">
-                <button type="button" id="add-btn"><i data-lucide="plus"></i><span>Aggiungi</span></button>
-                <button type="button" id="delete-all-btn" class="danger-btn"><i data-lucide="trash-2"></i><span>Elimina tutto</span></button>
-            </div>
+        </details>
+
+        <!-- DA COMPRARE -->
+        <section class="list-sheet" aria-labelledby="pending-title">
             <div class="sync-row">
                 <span class="sync-dot" id="sync-dot"></span>
                 <p id="sync-status" class="sync-status">Connessione in corso...</p>
             </div>
-        </section>
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <h2 class="section-title" id="pending-title">Da comprare</h2>
+                    <span id="pending-count" class="badge">0</span>
+                </div>
+                <button type="button" id="clear-pending-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
+            </div>
+            <div id="pending-container" class="pending-container"></div>
 
+            <!-- COMPRATI -->
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <h2 class="section-title">Comprati</h2>
+                    <span id="bought-count" class="badge">0</span>
+                </div>
+                <button type="button" id="clear-bought-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
+            </div>
+            <ul id="bought-list" class="shopping-list"></ul>
+        </section>
         <section class="favorites-section" aria-labelledby="frequent-title">
             <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
             <div id="frequent-products" class="frequent-products"></div>
         </section>
-
-        <!-- DA COMPRARE -->
-        <div class="section-header">
-            <div class="section-title-wrap">
-                <h2 class="section-title">Da comprare</h2>
-                <span id="pending-count" class="badge">0</span>
-            </div>
-            <button type="button" id="clear-pending-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
-        </div>
-        <div id="pending-container" class="pending-container"></div>
-
-        <!-- COMPRATI -->
-        <div class="section-header">
-            <div class="section-title-wrap">
-                <h2 class="section-title">Comprati</h2>
-                <span id="bought-count" class="badge">0</span>
-            </div>
-            <button type="button" id="clear-bought-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
-        </div>
-        <ul id="bought-list" class="shopping-list"></ul>
     </main>
 
     <!-- Banner Installazione PWA -->
@@ -380,6 +386,9 @@
         </div>
         <!-- Azioni -->
         <div class="drawer-section">
+            <button type="button" id="delete-all-btn" class="danger-btn btn-full"><i data-lucide="trash-2"></i> Svuota la lista della spesa</button>
+        </div>
+        <div class="drawer-section">
             <button type="button" id="leave-family-btn" class="btn-danger-outline btn-full">
                 <i data-lucide="log-out"></i>
                 <span>Esci dalla famiglia</span>
@@ -423,7 +432,7 @@
 </div>
 
 <script src="firebase-config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=mercato1"></script>
 <script src="profile.js"></script>
 <script src="family.js"></script>
 <script src="notifications.js"></script>

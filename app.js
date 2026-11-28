@@ -386,16 +386,19 @@ function createItemElement(id, item) {
     const li = document.createElement('li');
     li.className = `shopping-item ${isBought ? 'bought' : ''}`;
 
-    const infoDiv = document.createElement('div');
-    infoDiv.className = 'item-info';
-    infoDiv.addEventListener('click', () => toggleBought(id, isBought));
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'item-info';
+    toggle.dataset.itemId = id;
+    toggle.setAttribute('aria-pressed', String(isBought));
+    toggle.addEventListener('click', () => toggleBought(id, isBought));
 
     const checkCircle = document.createElement('span');
     checkCircle.className = 'check-circle';
     checkCircle.setAttribute('aria-hidden', 'true');
     checkCircle.appendChild(createLucideIcon('check'));
 
-    const textGroup = document.createElement('div');
+    const textGroup = document.createElement('span');
     textGroup.className = 'item-text-group';
 
     const nameSpan = document.createElement('span');
@@ -410,8 +413,7 @@ function createItemElement(id, item) {
         textGroup.appendChild(noteSpan);
     }
 
-    infoDiv.appendChild(checkCircle);
-    infoDiv.appendChild(textGroup);
+    toggle.append(checkCircle, textGroup);
 
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'item-actions';
@@ -451,12 +453,13 @@ function createItemElement(id, item) {
     actionsDiv.appendChild(qtyPill);
     actionsDiv.appendChild(delBtn);
 
-    li.appendChild(infoDiv);
+    li.appendChild(toggle);
     li.appendChild(actionsDiv);
     return li;
 }
 
 function renderItems(data) {
+    const focusedToggle = document.activeElement?.dataset.itemId;
     pendingContainer.innerHTML = '';
     boughtList.innerHTML = '';
 
@@ -485,7 +488,7 @@ function renderItems(data) {
     if (pCount === 0) {
         const empty = document.createElement('div');
         empty.className = 'empty-state';
-        empty.textContent = 'Nessun prodotto da comprare.';
+        empty.textContent = bCount ? 'Spesa completata!' : 'La lista è vuota. Aggiungi il primo prodotto.';
         pendingContainer.appendChild(empty);
     } else {
         CATEGORIES.forEach((cat) => {
@@ -525,6 +528,17 @@ function renderItems(data) {
 
     pendingCount.textContent = pCount;
     boughtCount.textContent = bCount;
+    const total = pCount + bCount;
+    document.getElementById('basket-progress').hidden = total === 0;
+    const meter = document.getElementById('basket-meter');
+    meter.max = total || 1;
+    meter.value = bCount;
+    document.getElementById('basket-caption').textContent = `Nel carrello · ${bCount} di ${total}`;
+    clearPendingBtn.hidden = !pCount;
+    clearBoughtBtn.hidden = !bCount;
+    if (focusedToggle) {
+        document.querySelector(`.item-info[data-item-id="${CSS.escape(focusedToggle)}"]`)?.focus({preventScroll: true});
+    }
     refreshIcons();
 }
 
