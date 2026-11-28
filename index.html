@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css?v=frequenti5">
+    <link rel="stylesheet" href="styles.css?v=ritaglio-profilo">
     <!-- Firebase SDK compat (Auth + Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
@@ -399,6 +399,13 @@
     </div>
     <form id="profile-form" class="auth-form">
         <div id="profile-preview" class="avatar avatar-large" aria-hidden="true"></div>
+        <div id="profile-crop" hidden>
+            <canvas id="profile-canvas" width="192" height="192" tabindex="0" aria-label="Inquadratura foto profilo" aria-describedby="profile-crop-help"></canvas>
+            <p id="profile-crop-help">Trascina la foto o usa le frecce per centrarla.</p>
+            <label class="field-group">Zoom
+                <input id="profile-zoom" type="range" min="1" max="4" step="any" value="1">
+            </label>
+        </div>
         <label class="profile-photo-picker">
             <input type="file" id="profile-file" accept="image/jpeg,image/png,image/webp">
             <span><i data-lucide="camera" aria-hidden="true"></i> Aggiungi o cambia foto</span>
@@ -408,7 +415,7 @@
             <input id="profile-nickname" maxlength="40" placeholder="Il nome che vedranno i familiari">
         </label>
         <p id="profile-feedback" role="status"></p>
-        <button type="submit" id="profile-save" class="btn-primary btn-full">Salva profilo</button>
+        <button type="submit" id="profile-save" class="btn-primary btn-full" hidden>Salva modifiche</button>
     </form>
 </dialog>
 
@@ -425,7 +432,7 @@
 
 <script src="firebase-config.js"></script>
 <script src="app.js?v=frequenti5"></script>
-<script src="profile.js"></script>
+<script src="profile.js?v=ritaglio-profilo"></script>
 <script src="family.js"></script>
 <script src="notifications.js"></script>
 </body>
