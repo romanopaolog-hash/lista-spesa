@@ -22,6 +22,7 @@ let deferredInstallPrompt = null;
 
 // Elementi DOM
 const itemInput = document.getElementById('item-input');
+const entryOptions = document.getElementById('entry-options');
 const noteInput = document.getElementById('note-input');
 const itemQtySpan = document.getElementById('item-qty');
 const increaseQtyBtn = document.getElementById('increase-qty');
@@ -218,7 +219,7 @@ function resetInputs() {
 
 function addItem() {
     const name = formatItemName(itemInput.value);
-    const note = noteInput.value.trim();
+    const note = entryOptions.open ? noteInput.value.trim() : '';
     if (!name) return;
 
     for (const key in latestItems) {
@@ -232,9 +233,9 @@ function addItem() {
 
     const payload = {
         name: name,
-        quantity: currentQty,
+        quantity: entryOptions.open ? currentQty : 1,
         bought: false,
-        category: categorySelect.value
+        category: entryOptions.open ? categorySelect.value : 'Altro'
     };
     if (note) {
         payload.note = note;

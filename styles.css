@@ -264,7 +264,7 @@ h1 {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 20px;
+    min-width: 0;
 }
 
 .input-row-main {
@@ -446,13 +446,8 @@ h1 {
     outline-offset: 2px;
 }
 
-.input-actions {
-    display: flex;
-    gap: 8px;
-}
-
 #add-btn {
-    flex: 1;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -461,7 +456,7 @@ h1 {
     color: #ffffff;
     border: none;
     height: 44px;
-    padding: 0 18px;
+    padding: 0 12px;
     font-family: inherit;
     font-size: 0.94rem;
     font-weight: 600;
@@ -473,6 +468,8 @@ h1 {
 #add-btn:active {
     transform: scale(0.98);
 }
+
+:root[data-theme="dark"] #add-btn { color: #14271c; }
 
 .danger-btn {
     display: inline-flex;
@@ -1039,7 +1036,7 @@ h1 {
 }
 :root[data-theme="dark"] { --cover: #314b3a; --clay: #efb79a; --clay-soft: #3c302a; }
 body { background-image: radial-gradient(ellipse at top, var(--surface-bg), transparent 68%); }
-.auth-title, .onboarding-title, .pending-title, .entry-title, .section-title,
+.auth-title, .onboarding-title, .pending-title, .section-title,
 .favorites-title, .drawer-title, #profile-title, #app-family-name {
     font-family: var(--heading-font); font-weight: 500; letter-spacing: -.035em; text-transform: none;
 }
@@ -1060,7 +1057,7 @@ body { background-image: radial-gradient(ellipse at top, var(--surface-bg), tran
 .auth-title { font-size: clamp(1.75rem, 7vw, 2.45rem); white-space: normal; }
 .auth-subtitle { color: #ecf0e2; margin-bottom: 0; }
 .input-card { padding: clamp(14px, 3vw, 22px); gap: 12px; }
-.entry-title, .favorites-title { font-size: 1.25rem; margin: 0 0 4px; }
+.favorites-title { font-size: 1.25rem; margin: 0 0 4px; }
 .favorites-section { background: var(--clay-soft); }
 .favorites-title { color: var(--clay); margin-bottom: 12px; }
 .frequent-chip { background: var(--card-bg); }
@@ -1121,25 +1118,30 @@ body { background-image: radial-gradient(ellipse at top, var(--surface-bg), tran
 .basket-progress[hidden], .clear-list-btn[hidden] { display: none; }
 
 #screen-app .container { display: grid; gap: 14px; }
-.entry-panel, .list-sheet {
+.list-sheet {
     min-width: 0; background: var(--card-bg); border: 1px solid var(--border-color);
     border-radius: 18px; box-shadow: var(--shadow-card);
 }
-.entry-panel summary {
-    cursor: pointer; display: flex; align-items: center; gap: 12px;
-    padding: 12px 16px; list-style: none; font-weight: 600; border-radius: inherit;
+#entry-options summary {
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    padding-inline: 8px; min-height: 44px; border-radius: 8px;
+    list-style: none; color: var(--text-muted); font-size: .85rem; font-weight: 600;
 }
-.entry-panel summary::-webkit-details-marker { display: none; }
-.entry-plus {
-    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-    font: 24px/1 sans-serif; background: var(--primary-soft); color: var(--primary-color);
-}
+#entry-options summary::-webkit-details-marker { display: none; }
+#entry-options summary:hover { background: var(--surface-bg); }
 .entry-chevron {
-    margin-inline: auto 3px; width: 8px; height: 8px; border: solid var(--text-muted);
+    width: 7px; height: 7px; border: solid currentColor;
     border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-.entry-panel[open] .entry-chevron { transform: rotate(225deg); }
-.entry-panel .input-card { border: 0; border-top: 1px solid var(--border-color); border-radius: 0 0 18px 18px; box-shadow: none; margin: 0; }
+#entry-options[open] .entry-chevron { transform: rotate(225deg); }
+.entry-fields {
+    display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);
+}
+.entry-quantity {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: var(--text-muted); font-size: .85rem; font-weight: 600;
+}
+.entry-quantity button { width: 44px; height: 44px; }
 .list-sheet { padding: clamp(14px, 3vw, 26px); }
 .list-sheet .sync-row { padding: 0; }
 .list-sheet .section-header { margin: 10px 0 14px; }
@@ -1182,7 +1184,7 @@ body { background-image: radial-gradient(ellipse at top, var(--surface-bg), tran
     }
     .app-header { grid-column: 1 / -1; padding-inline: 26px; }
     .list-sheet { grid-column: 1; grid-row: 2 / 5; }
-    .entry-panel { grid-column: 2; grid-row: 2; }
+    .input-card { grid-column: 2; grid-row: 2; }
     .favorites-section { grid-column: 2; grid-row: 3; }
     #screen-auth { max-width: 820px; }
     .auth-card {

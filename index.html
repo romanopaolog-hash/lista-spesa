@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css?v=mercato1">
+    <link rel="stylesheet" href="styles.css?v=aggiunta-rapida">
     <!-- Firebase SDK compat (Auth + Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
@@ -253,36 +253,39 @@
         </header>
 
         <!-- Scheda Inserimento -->
-        <details class="entry-panel">
-            <summary><span class="entry-plus" aria-hidden="true">+</span> Aggiungi un prodotto <span class="entry-chevron" aria-hidden="true"></span></summary>
-            <div class="input-card">
-                <div class="input-row-main">
-                    <div class="input-field-wrap">
-                        <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Es. latte, pane, detersivo…" autocomplete="off" enterkeyhint="done">
-                    </div>
-                    <div class="quantity-controls" aria-label="Quantità">
-                        <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><i data-lucide="minus"></i></button>
-                        <span id="item-qty" aria-live="polite">1</span>
-                        <button type="button" id="increase-qty" aria-label="Aumenta quantità"><i data-lucide="plus"></i></button>
-                    </div>
+        <section class="input-card" aria-label="Aggiungi un prodotto">
+            <div class="input-row-main">
+                <div class="input-field-wrap">
+                    <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Nome del prodotto" autocomplete="off" enterkeyhint="done">
                 </div>
-                <div class="input-row-secondary">
-                    <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
-                    <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota opzionale (es. 500 g, bio)" autocomplete="off">
-                </div>
-                <div class="category-field">
-                    <label for="category-select">Reparto</label>
-                    <div class="category-control">
-                        <span class="category-symbol" aria-hidden="true"><i data-lucide="layers"></i></span>
-                        <select id="category-select"></select>
-                        <span class="category-chevron" aria-hidden="true"></span>
-                    </div>
-                </div>
-                <div class="input-actions">
-                    <button type="button" id="add-btn"><i data-lucide="plus"></i><span>Aggiungi</span></button>
-                </div>
+                <button type="button" id="add-btn">Aggiungi</button>
             </div>
-        </details>
+            <details id="entry-options">
+                <summary>Altre opzioni <span class="entry-chevron" aria-hidden="true"></span></summary>
+                <div class="entry-fields">
+                    <div class="entry-quantity">
+                        <span>Quantità</span>
+                        <div class="quantity-controls">
+                            <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><i data-lucide="minus"></i></button>
+                            <span id="item-qty" aria-live="polite">1</span>
+                            <button type="button" id="increase-qty" aria-label="Aumenta quantità"><i data-lucide="plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="category-field">
+                        <label for="category-select">Reparto</label>
+                        <div class="category-control">
+                            <span class="category-symbol" aria-hidden="true"><i data-lucide="layers"></i></span>
+                            <select id="category-select"></select>
+                            <span class="category-chevron" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <div class="input-row-secondary">
+                        <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
+                        <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota opzionale (es. 500 g, bio)" autocomplete="off">
+                    </div>
+                </div>
+            </details>
+        </section>
 
         <!-- DA COMPRARE -->
         <section class="list-sheet" aria-labelledby="pending-title">
@@ -432,7 +435,7 @@
 </div>
 
 <script src="firebase-config.js"></script>
-<script src="app.js?v=mercato1"></script>
+<script src="app.js?v=aggiunta-rapida"></script>
 <script src="profile.js"></script>
 <script src="family.js"></script>
 <script src="notifications.js"></script>
