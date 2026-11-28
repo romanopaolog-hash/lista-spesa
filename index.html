@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css?v=area-famiglia">
+    <link rel="stylesheet" href="styles.css?v=frequenti">
     <!-- Firebase SDK compat (Auth + Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
@@ -274,8 +274,12 @@
         </section>
 
         <section class="favorites-section" aria-labelledby="frequent-title">
-            <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
+            <h2 id="frequent-title" class="favorites-title"><span class="frequent-icon" aria-hidden="true"><i data-lucide="repeat"></i></span>Acquisti frequenti</h2>
             <div id="frequent-products" class="frequent-products"></div>
+            <details id="frequent-more" hidden>
+                <summary>Altri acquisti</summary>
+                <div id="frequent-extra" class="frequent-products"></div>
+            </details>
         </section>
 
         <!-- DA COMPRARE -->
@@ -420,7 +424,7 @@
 </div>
 
 <script src="firebase-config.js"></script>
-<script src="app.js?v=lista-semplice"></script>
+<script src="app.js?v=frequenti"></script>
 <script src="profile.js"></script>
 <script src="family.js"></script>
 <script src="notifications.js"></script>

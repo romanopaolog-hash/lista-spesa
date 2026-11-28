@@ -292,13 +292,23 @@ function renderFrequentProducts() {
     const ranked = [...products.values()].filter(product => !hiddenFrequent[frequentId(product.name)]).sort((a, b) =>
         b.count - a.count || a.name.localeCompare(b.name, 'it'));
     const bar = document.getElementById('frequent-products');
+    const more = document.getElementById('frequent-more');
+    const extra = document.getElementById('frequent-extra');
     bar.replaceChildren();
-    if (!ranked.length) bar.textContent = 'Qui vedrai i prodotti che la famiglia segna come comprati.';
-    for (const product of ranked.slice(0, 6)) {
+    extra.replaceChildren();
+    more.hidden = ranked.length <= 6;
+    if (more.hidden) more.open = false;
+    if (!ranked.length) bar.textContent = 'I prodotti acquistati appariranno qui.';
+    for (const [index, product] of ranked.entries()) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'fav-chip';
-        button.textContent = product.name;
+        const plus = document.createElement('span');
+        plus.setAttribute('aria-hidden', 'true');
+        plus.textContent = '+';
+        const name = document.createElement('span');
+        name.textContent = product.name;
+        button.append(plus, name);
         button.setAttribute('aria-label', 'Aggiungi ' + product.name + ' alla lista');
         button.onclick = () => addFrequentProduct(product);
         const chip = document.createElement('div');
@@ -313,7 +323,7 @@ function renderFrequentProducts() {
             if (ref) ref.set(true).catch(shoppingError);
         };
         chip.append(button, remove);
-        bar.append(chip);
+        (index < 6 ? bar : extra).append(chip);
     }
 }
 
