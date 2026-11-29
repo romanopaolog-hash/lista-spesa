@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lista-spesa-v17';
+const CACHE_NAME = 'lista-spesa-v18';
 
 const STATIC_ASSETS = [
     './',
