@@ -1,7 +1,7 @@
 let db, itemsRef;
 
 // Da aumentare a ogni pubblicazione insieme a CACHE_NAME in sw.js: fa comparire l'avviso di nuova versione.
-const APP_VERSION = '19';
+const APP_VERSION = '20';
 
 // Campo richiesto dalle regole Firebase anche per i prodotti senza reparto.
 const DEFAULT_CATEGORY = 'Altro';
@@ -36,12 +36,10 @@ const clearBoughtBtn = document.getElementById('clear-bought-btn');
 const pendingContainer = document.getElementById('pending-container');
 const boughtSection = document.getElementById('bought-section');
 const boughtList = document.getElementById('bought-list');
-const pendingCount = document.getElementById('pending-count');
-const boughtCount = document.getElementById('bought-count');
 const favoritesSection = document.querySelector('.favorites-section');
 const frequentEditBtn = document.getElementById('frequent-edit');
 const syncStatusEl = document.getElementById('sync-status');
-const syncDotEl = document.getElementById('sync-dot');
+const composer = document.querySelector('.composer');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const themeColorMeta = document.getElementById('theme-color-meta');
 const wakeLockBtn = document.getElementById('wake-lock-btn');
@@ -72,6 +70,7 @@ function showModal(message, onConfirm) {
     modalMessage.textContent = message;
     modalCancel.style.display = '';
     modalConfirm.textContent = 'Conferma';
+    modalConfirm.classList.add('danger'); // Tutte le conferme riguardano eliminazioni o uscite.
     modal.style.display = 'flex';
 
     const cleanup = () => {
@@ -91,7 +90,9 @@ function showInfoModal(message) {
     modalMessage.textContent = message;
     modalCancel.style.display = 'none';
     modalConfirm.textContent = 'Capito';
+    modalConfirm.classList.remove('danger');
     modal.style.display = 'flex';
+    modalConfirm.focus(); // Chiude la tastiera del telefono, che coprirebbe il pulsante.
 
     modalConfirm.onclick = () => {
         modal.style.display = 'none';
@@ -103,16 +104,9 @@ function showInfoModal(message) {
 
 // ---------- Tema Chiaro / Scuro ----------
 function applyTheme(theme) {
-    if (theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        themeToggleBtn.innerHTML = '<i data-lucide="sun" id="theme-icon"></i> Tema chiaro';
-        if (themeColorMeta) themeColorMeta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim());
-    } else {
-        document.documentElement.setAttribute('data-theme', 'light');
-        themeToggleBtn.innerHTML = '<i data-lucide="moon" id="theme-icon"></i> Tema scuro';
-        if (themeColorMeta) themeColorMeta.setAttribute('content', '#1b5a47');
-    }
-    refreshIcons();
+    document.documentElement.setAttribute('data-theme', theme);
+    themeToggleBtn.setAttribute('aria-checked', String(theme === 'dark'));
+    themeColorMeta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim());
 }
 
 applyTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
@@ -126,12 +120,7 @@ themeToggleBtn.addEventListener('click', () => {
 
 // ---------- Screen Wake Lock ----------
 function updateWakeLockUI(active) {
-    wakeLockBtn.classList.toggle('active', active);
     wakeLockBtn.setAttribute('aria-pressed', String(active));
-    const label = wakeLockBtn.querySelector('.btn-label');
-    if (label) {
-        label.textContent = active ? 'Schermo: ON' : 'Schermo attivo';
-    }
 }
 
 async function requestWakeLock() {
@@ -205,9 +194,27 @@ function resetInputs() {
     itemQtySpan.textContent = currentQty;
 }
 
+// ---------- Pannello di aggiunta ----------
+function setComposerOpen(open) {
+    composer.classList.toggle('open', open);
+}
+
+itemInput.addEventListener('focus', () => setComposerOpen(true));
+document.getElementById('composer-scrim').addEventListener('click', () => setComposerOpen(false));
+composer.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    document.activeElement.blur();
+    setComposerOpen(false);
+});
+// Con la tastiera si può tornare alla lista, che il pannello aperto coprirebbe.
+composer.addEventListener('focusout', event => {
+    if (event.relatedTarget?.closest('#screen-app') && !composer.contains(event.relatedTarget)) setComposerOpen(false);
+});
+
 // ---------- Operazioni su Prodotti ----------
 
 function addItem() {
+    itemInput.focus(); // La tastiera resta aperta sul nome, pronta per il prodotto successivo.
     const name = formatItemName(itemInput.value);
     const note = noteInput.value.trim();
     if (!name) return;
@@ -241,9 +248,7 @@ addBtn.addEventListener('click', addItem);
 
 [itemInput, noteInput].forEach((input) => {
     input.addEventListener('keypress', (e) => {
-        if (e.key !== 'Enter') return;
-        addItem();
-        itemInput.focus(); // Dopo l'aggiunta il campo nota scompare: la tastiera resta aperta sul nome.
+        if (e.key === 'Enter') addItem();
     });
 });
 
@@ -341,12 +346,7 @@ function renderFrequentProducts() {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'fav-chip';
-        const plus = document.createElement('span');
-        plus.setAttribute('aria-hidden', 'true');
-        plus.textContent = '+';
-        const name = document.createElement('span');
-        name.textContent = product.name;
-        button.append(plus, name);
+        button.textContent = product.name;
         button.setAttribute('aria-label', 'Aggiungi ' + product.name + ' alla lista');
         button.onclick = () => addFrequentProduct(product);
         const chip = document.createElement('div');
@@ -425,7 +425,7 @@ function setOpenItem(id) {
     renderItems(latestItems);
     if (!id) return;
     // Le azioni appena aperte non devono restare sotto il composer.
-    const hidden = itemRow(id).getBoundingClientRect().bottom - document.querySelector('.composer').getBoundingClientRect().top;
+    const hidden = itemRow(id).getBoundingClientRect().bottom - composer.getBoundingClientRect().top;
     if (hidden > 0) window.scrollBy(0, hidden + 8);
 }
 
@@ -561,12 +561,12 @@ function renderItems(data) {
     if (pCount === 0) {
         const empty = document.createElement('li');
         empty.className = 'empty-state';
-        empty.textContent = bCount ? 'Spesa completata!' : 'La lista è vuota. Aggiungi il primo prodotto.';
+        const title = document.createElement('strong');
+        title.textContent = bCount ? 'Hai preso tutto' : 'La lista è vuota';
+        empty.append(title, 'Scrivi qui sotto quello che manca.');
         pendingContainer.appendChild(empty);
     }
 
-    pendingCount.textContent = pCount;
-    boughtCount.textContent = bCount;
     clearPendingBtn.hidden = !pCount;
     boughtSection.hidden = !bCount;
     if (!bCount) boughtSection.open = false;
@@ -628,11 +628,12 @@ for (const list of [pendingContainer, boughtList]) {
 renderItems(latestItems);
 
 // Sincronizzazione Firebase Realtime Database
-function setSyncState(online, message) {
-    syncStatusEl.textContent = message;
-    if (syncDotEl) {
-        syncDotEl.classList.toggle('online', online);
-    }
+let offlineTimer;
+function setSyncState(online) {
+    clearTimeout(offlineTimer);
+    if (online) syncStatusEl.textContent = '';
+    // All'avvio Firebase risulta scollegato per un istante: l'avviso compare solo se la rete manca davvero.
+    else offlineTimer = setTimeout(() => { syncStatusEl.textContent = 'Sei senza rete. La lista si aggiorna appena torna.'; }, 3000);
 }
 
 // ---------- Banner Installazione PWA (Android & iOS) ----------

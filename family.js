@@ -6,7 +6,7 @@ async function forgetPushOwner() {
 }
 
 const el = id => document.getElementById(id);
-let auth, family, admin = false;
+let auth, family, ownerId, admin = false;
 let stopProfile = () => {};
 let stopPerson = () => {};
 const subscriptions = [];
@@ -40,6 +40,9 @@ function clearFamilyView() {
     subscriptions.splice(0).forEach(stop => stop());
     clearMemberProfiles();
     drawer(false);
+    setComposerOpen(false);
+    setSyncState(true);
+    ownerId = null;
     admin = false;
     el('push-section').hidden = true;
     el('push-status').textContent = '';
@@ -53,8 +56,8 @@ function clearFamilyView() {
     el('members-list').replaceChildren();
     el('pending-requests-list').replaceChildren();
     el('members-btn').removeAttribute('data-count');
-    el('members-btn').setAttribute('aria-label', 'Area riservata');
-    for (const id of ['drawer-family-name','app-family-name','drawer-invite-code']) el(id).textContent = '';
+    el('members-btn').setAttribute('aria-label', 'Menu');
+    for (const id of ['drawer-family-name','drawer-invite-code']) el(id).textContent = '';
     modal.style.display = 'none';
     modalConfirm.onclick = null;
 }
@@ -74,6 +77,10 @@ function action(button, run) {
     };
 }
 
+function markOwner() {
+    for (const row of el('members-list').children) row.classList.toggle('owner', row.dataset.uid === ownerId);
+}
+
 function peopleList(snapshot, pending) {
     const list = el(pending ? 'pending-requests-list' : 'members-list');
     if (!pending) clearMemberProfiles();
@@ -83,6 +90,7 @@ function peopleList(snapshot, pending) {
         const label = document.createElement('span');
         label.textContent = child.val().name;
         if (!pending) {
+            row.dataset.uid = child.key;
             const photo = document.createElement('div');
             photo.className = 'avatar';
             photo.setAttribute('aria-hidden', 'true');
@@ -100,12 +108,13 @@ function peopleList(snapshot, pending) {
         }
         list.append(row);
     });
+    if (!pending) markOwner();
     if (pending) {
         el('pending-requests-section').style.display = snapshot.exists() ? '' : 'none';
         const button = el('members-btn');
         if (snapshot.exists()) button.dataset.count = snapshot.numChildren();
         else button.removeAttribute('data-count');
-        button.setAttribute('aria-label', 'Area riservata, richieste in attesa: ' + snapshot.numChildren());
+        button.setAttribute('aria-label', 'Menu, richieste in attesa: ' + snapshot.numChildren());
     }
 }
 
@@ -113,13 +122,15 @@ function openShopping(ref, uid) {
     itemsRef = ref.child('items');
     el('drawer-invite-code').textContent = ref.key;
     subscriptions.push(watch(ref.child('owner'), snap => {
-        admin = snap.val() === uid;
+        ownerId = snap.val();
+        admin = ownerId === uid;
+        markOwner();
         el('push-section').hidden = !admin;
         el('leave-family-btn').querySelector('span').textContent = admin ? 'Elimina famiglia' : 'Esci dalla famiglia';
         if (admin) subscriptions.push(watch(ref.child('people').orderByChild('status').equalTo('pending'), snap => peopleList(snap, true)));
     }));
     subscriptions.push(watch(ref.child('name'), snap => {
-        el('app-family-name').textContent = el('drawer-family-name').textContent = snap.val();
+        el('drawer-family-name').textContent = snap.val();
         screen('app');
     }));
     subscriptions.push(watch(ref.child('people').orderByChild('status').equalTo('approved'), snap => peopleList(snap, false)));
@@ -136,7 +147,7 @@ function openShopping(ref, uid) {
         renderFrequentProducts();
     }));
     subscriptions.push(watch(db.ref('.info/connected'), snap =>
-        setSyncState(snap.val(), snap.val() ? 'Connesso alla famiglia' : 'Offline · in attesa di sincronizzazione')));
+        setSyncState(snap.val())));
 }
 
 function session(user) {
@@ -207,13 +218,10 @@ function form(id, errorId, run) {
 
 class InputError extends Error {}
 for (const tab of ['login', 'register']) {
-    el('tab-' + tab).onclick = () => {
-        for (const name of ['login', 'register']) {
-            const selected = name === tab;
-            el('tab-' + name).classList.toggle('active', selected);
-            el('tab-' + name).setAttribute('aria-selected', selected);
-            el('panel-' + name).style.display = selected ? '' : 'none';
-        }
+    el('tab-' + tab).onclick = event => {
+        for (const name of ['login', 'register']) el('panel-' + name).style.display = name === tab ? '' : 'none';
+        // Il pulsante premuto scompare: il fuoco passa a quello che ne prende il posto.
+        if (event.isTrusted) el('tab-' + (tab === 'login' ? 'register' : 'login')).focus({preventScroll: true});
     };
 }
 for (const prefix of ['login', 'reg']) {

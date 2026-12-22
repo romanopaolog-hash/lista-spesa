@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>La nostra spesa</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1b5a47" id="theme-color-meta">
+    <meta name="theme-color" content="#ffffff" id="theme-color-meta">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="La nostra spesa">
@@ -13,15 +13,15 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=logo-carrello">
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="styles.css?v=essenziale">
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';</script>
     <!-- Tutti gli script sono defer: la pagina appare subito e l'ordine resta garantito. -->
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" integrity="sha384-vUeQRrZnYEGSJG28QTRheyEPzsOvJZ7eZtcwAXRYwqdXxbds3zzelpA5IkfJst4T" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" integrity="sha384-8vGoPNF0eSBQDVwYPTtpMBKGLPlwt3i4Fcm0S2n/yBS9Hm/K73f8BEbq5QVm8LGu" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js" integrity="sha384-5WJ99bIYbsJfgaV3f0afj7A8iNn2FA+GRuSjwbC91dcXHPEg2z4sJNBAXXvxr+KN" crossorigin="anonymous"></script>
     <script defer src="firebase-config.js"></script>
-    <script defer src="app.js?v=lista-composer"></script>
+    <script defer src="app.js?v=essenziale"></script>
     <script defer src="profile.js?v=ritaglio-profilo"></script>
     <script defer src="family.js"></script>
     <script defer src="notifications.js"></script>
@@ -63,25 +63,18 @@
         </button>
         <p id="google-error" class="auth-error" role="alert" hidden></p>
 
-        <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login">Accedi</button>
-            <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register">Registrati</button>
-        </div>
-
         <!-- Login Panel -->
-        <div id="panel-login" class="auth-panel" role="tabpanel" aria-labelledby="tab-login">
+        <div id="panel-login" class="auth-panel">
             <form id="login-form" class="auth-form">
                 <div class="field-group">
                     <label for="login-email">Email</label>
                     <div class="input-icon-wrap">
-                        <i data-lucide="mail"></i>
                         <input type="email" id="login-email" autocomplete="email" placeholder="mario@esempio.it" required>
                     </div>
                 </div>
                 <div class="field-group">
                     <label for="login-password">Password</label>
                     <div class="input-icon-wrap">
-                        <i data-lucide="lock"></i>
                         <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required>
                         <button type="button" class="toggle-pwd-btn" id="toggle-login-pwd" aria-label="Mostra/nascondi password">
                             <i data-lucide="eye"></i>
@@ -91,32 +84,29 @@
                 <div id="login-error" class="auth-error" role="alert" aria-live="polite" style="display:none;"></div>
                 <button type="submit" class="btn-primary btn-full" id="login-btn">
                     <span>Accedi</span>
-                    <i data-lucide="log-in"></i>
                 </button>
             </form>
+            <p class="auth-switch">Non hai un account? <button type="button" class="text-action-btn" id="tab-register">Registrati</button></p>
         </div>
 
         <!-- Register Panel -->
-        <div id="panel-register" class="auth-panel" role="tabpanel" aria-labelledby="tab-register" style="display:none;">
+        <div id="panel-register" class="auth-panel" style="display:none;">
             <form id="register-form" class="auth-form">
                 <div class="field-group">
                     <label for="reg-name">Nome e cognome</label>
                     <div class="input-icon-wrap">
-                        <i data-lucide="user"></i>
                         <input type="text" id="reg-name" maxlength="80" autocomplete="name" placeholder="Mario Rossi" required>
                     </div>
                 </div>
                 <div class="field-group">
                     <label for="reg-email">Email</label>
                     <div class="input-icon-wrap">
-                        <i data-lucide="mail"></i>
                         <input type="email" id="reg-email" autocomplete="email" placeholder="mario@esempio.it" required>
                     </div>
                 </div>
                 <div class="field-group">
                     <label for="reg-password">Password <span class="label-hint">(min. 8 caratteri)</span></label>
                     <div class="input-icon-wrap">
-                        <i data-lucide="lock"></i>
                         <input type="password" id="reg-password" minlength="8" autocomplete="new-password" placeholder="••••••••" required>
                         <button type="button" class="toggle-pwd-btn" id="toggle-reg-pwd" aria-label="Mostra/nascondi password">
                             <i data-lucide="eye"></i>
@@ -126,16 +116,15 @@
                 <div class="field-group">
                     <label for="reg-confirm">Conferma password</label>
                     <div class="input-icon-wrap">
-                        <i data-lucide="lock-keyhole"></i>
                         <input type="password" id="reg-confirm" autocomplete="new-password" placeholder="••••••••" required>
                     </div>
                 </div>
                 <div id="register-error" class="auth-error" role="alert" aria-live="polite" style="display:none;"></div>
                 <button type="submit" class="btn-primary btn-full" id="register-btn">
                     <span>Crea account</span>
-                    <i data-lucide="user-plus"></i>
                 </button>
             </form>
+            <p class="auth-switch">Hai già un account? <button type="button" class="text-action-btn" id="tab-login">Accedi</button></p>
         </div>
     </div>
 </div>
@@ -146,30 +135,26 @@
 <div id="screen-onboarding" class="screen screen-center">
     <div class="onboarding-card">
         <div class="onboarding-header">
-            <i data-lucide="users" class="onboarding-icon" aria-hidden="true"></i>
-            <h2 class="onboarding-title">Benvenuto!</h2>
-            <p class="onboarding-subtitle">Crea la tua famiglia o entra in una esistente con il codice di invito.</p>
+            <h2 class="onboarding-title">La tua famiglia</h2>
+            <p class="onboarding-subtitle">Creane una nuova o entra in una che esiste già.</p>
         </div>
 
         <div class="onboarding-options">
             <!-- Crea famiglia -->
             <div class="onboarding-block">
                 <h3 class="onboarding-block-title">
-                    <i data-lucide="plus-circle" aria-hidden="true"></i>
                     Crea una nuova famiglia
                 </h3>
                 <form id="create-family-form" class="auth-form">
                     <div class="field-group">
                         <label for="family-name">Nome della famiglia</label>
                         <div class="input-icon-wrap">
-                            <i data-lucide="home"></i>
                             <input type="text" id="family-name" maxlength="80" placeholder="Es. Famiglia Rossi" required autocomplete="off">
                         </div>
                     </div>
                     <div id="create-error" class="auth-error" style="display:none;"></div>
                     <button type="submit" class="btn-primary btn-full" id="create-family-btn">
                         <span>Crea famiglia</span>
-                        <i data-lucide="arrow-right"></i>
                     </button>
                 </form>
             </div>
@@ -179,14 +164,12 @@
             <!-- Entra in famiglia -->
             <div class="onboarding-block">
                 <h3 class="onboarding-block-title">
-                    <i data-lucide="key" aria-hidden="true"></i>
                     Entra con un codice
                 </h3>
                 <form id="join-family-form" class="auth-form">
                     <div class="field-group">
                         <label for="invite-code">Codice di invito</label>
                         <div class="input-icon-wrap">
-                            <i data-lucide="hash"></i>
                             <input type="text" id="invite-code" required placeholder="Es. ABCD1234" maxlength="8"
                                 autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
                         </div>
@@ -194,7 +177,6 @@
                     <div id="join-error" class="auth-error" style="display:none;"></div>
                     <button type="submit" class="btn-secondary btn-full" id="join-family-btn">
                         <span>Entra nella famiglia</span>
-                        <i data-lucide="arrow-right"></i>
                     </button>
                 </form>
             </div>
@@ -202,7 +184,7 @@
 
         <button type="button" class="text-muted-btn open-profile">Il mio profilo</button>
         <button type="button" id="onboarding-signout-btn" class="text-muted-btn">
-            <i data-lucide="log-out"></i> Esci dall'account
+            Esci dall'account
         </button>
     </div>
 </div>
@@ -212,22 +194,15 @@
 ══════════════════════════════════════════ -->
 <div id="screen-pending" class="screen screen-center">
     <div class="pending-card">
-        <div class="pending-icon-wrap" aria-hidden="true">
-            <i data-lucide="clock"></i>
-        </div>
-        <h2 class="pending-title">Richiesta inviata!</h2>
+        <h2 class="pending-title">Richiesta inviata</h2>
         <p class="pending-desc">Hai fatto richiesta di entrare in <strong id="pending-family-name">questa famiglia</strong>. L'amministratore deve approvare la tua richiesta.</p>
-        <div class="pending-hint">
-            <i data-lucide="bell" aria-hidden="true"></i>
-            <span>Questa pagina si aggiornerà automaticamente quando vieni approvato.</span>
-        </div>
+        <p class="pending-hint">Questa pagina si aggiornerà automaticamente quando vieni approvato.</p>
         <button type="button" id="cancel-request-btn" class="btn-danger-outline btn-full">
-            <i data-lucide="x-circle"></i>
             <span>Annulla richiesta</span>
         </button>
         <button type="button" class="text-muted-btn open-profile">Il mio profilo</button>
-        <button type="button" id="pending-signout-btn" class="text-muted-btn" style="margin-top:8px;">
-            <i data-lucide="log-out"></i> Esci dall'account
+        <button type="button" id="pending-signout-btn" class="text-muted-btn">
+            Esci dall'account
         </button>
     </div>
 </div>
@@ -239,47 +214,24 @@
     <main class="container">
         <!-- App Bar -->
         <header class="app-header">
-            <div class="header-brand">
-                <img src="icons/icon-192.png" alt="" class="brand-logo" width="44" height="44">
-                <div class="brand-text">
-                    <span class="eyebrow" id="family-name-label">LISTA CONDIVISA</span>
-                    <h1 id="app-family-name">La nostra spesa</h1>
-                </div>
-            </div>
-            <div class="header-controls">
-                <button type="button" id="wake-lock-btn" class="icon-pill-btn" aria-pressed="false" title="Schermo attivo durante la spesa">
-                    <i data-lucide="smartphone" class="btn-lucide"></i>
-                    <span class="btn-label">Schermo attivo</span>
-                </button>
-                <button type="button" id="members-btn" class="icon-btn" aria-label="Area riservata" title="Area riservata" aria-controls="members-drawer" aria-expanded="false">
-                    <i data-lucide="menu" aria-hidden="true"></i>
-                </button>
-            </div>
+            <h1 id="pending-title">Da comprare</h1>
+            <button type="button" id="wake-lock-btn" class="icon-btn" aria-pressed="false" aria-label="Tieni lo schermo acceso" title="Tieni lo schermo acceso">
+                <i data-lucide="smartphone" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="members-btn" class="icon-btn" aria-label="Menu" title="Menu" aria-controls="members-drawer" aria-expanded="false">
+                <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
         </header>
 
-        <!-- DA COMPRARE -->
         <section class="list-sheet" aria-labelledby="pending-title">
-            <div class="sync-row">
-                <span class="sync-dot" id="sync-dot"></span>
-                <p id="sync-status" class="sync-status">Connessione in corso...</p>
-            </div>
-            <div class="section-header">
-                <div class="section-title-wrap">
-                    <h2 class="section-title" id="pending-title">Da comprare</h2>
-                    <span id="pending-count" class="badge">0</span>
-                </div>
-                <button type="button" id="clear-pending-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
-            </div>
+            <p id="sync-status" class="sync-status" role="status"></p>
             <ul id="pending-container" class="shopping-list"></ul>
 
             <!-- COMPRATI -->
             <details id="bought-section" class="bought-section" hidden>
-                <summary class="bought-summary">
-                    <h2 class="section-title">Comprati</h2>
-                    <span id="bought-count" class="badge">0</span>
-                </summary>
-                <button type="button" id="clear-bought-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
+                <summary class="bought-summary"><h2>Comprati</h2></summary>
                 <ul id="bought-list" class="shopping-list"></ul>
+                <button type="button" id="clear-bought-btn" class="text-action-btn">Pulisci i comprati</button>
             </details>
         </section>
 
@@ -298,33 +250,31 @@
             </div>
         </div>
 
-        <!-- Acquisti frequenti e inserimento, sempre a portata di pollice -->
+        <!-- A riposo c'è solo il campo; toccandolo compaiono frequenti, quantità e nota -->
+        <div id="composer-scrim" class="composer-scrim"></div>
         <div class="composer">
-            <section class="favorites-section" aria-labelledby="frequent-title" hidden>
-                <div class="favorites-head">
-                    <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
-                    <button type="button" id="frequent-edit" class="text-action-btn" aria-pressed="false">Modifica</button>
+            <div class="composer-extra">
+                <div>
+                    <section class="favorites-section" aria-labelledby="frequent-title" hidden>
+                        <div class="favorites-head">
+                            <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
+                            <button type="button" id="frequent-edit" class="text-action-btn" aria-pressed="false">Modifica</button>
+                        </div>
+                        <div id="frequent-products" class="frequent-products"></div>
+                    </section>
+                    <div class="composer-details">
+                        <div class="quantity-controls" role="group" aria-label="Quantità">
+                            <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                            <span id="item-qty" aria-live="polite">1</span>
+                            <button type="button" id="increase-qty" aria-label="Aumenta quantità"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                        </div>
+                        <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota" autocomplete="off">
+                    </div>
                 </div>
-                <div id="frequent-products" class="frequent-products"></div>
-            </section>
+            </div>
             <section class="input-card" aria-label="Aggiungi un prodotto">
-                <div class="input-row-main">
-                    <div class="input-field-wrap">
-                        <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Aggiungi un prodotto" autocomplete="off" enterkeyhint="done">
-                    </div>
-                    <button type="button" id="add-btn" aria-label="Aggiungi prodotto"><span aria-hidden="true">+</span></button>
-                </div>
-                <div class="input-row-main composer-details">
-                    <div class="quantity-controls" role="group" aria-label="Quantità">
-                        <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><span aria-hidden="true">−</span></button>
-                        <span id="item-qty" aria-live="polite">1</span>
-                        <button type="button" id="increase-qty" aria-label="Aumenta quantità"><span aria-hidden="true">+</span></button>
-                    </div>
-                    <div class="input-field-wrap input-row-secondary">
-                        <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
-                        <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota opzionale" autocomplete="off">
-                    </div>
-                </div>
+                <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Aggiungi un prodotto" autocomplete="off" enterkeyhint="done">
+                <button type="button" id="add-btn" aria-label="Aggiungi prodotto"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </section>
         </div>
     </main>
@@ -334,33 +284,24 @@
      DRAWER: Pannello Famiglia
 ══════════════════════════════════════════ -->
 <div id="members-overlay" class="drawer-overlay" aria-hidden="true"></div>
-<div id="members-drawer" class="members-drawer" role="dialog" aria-modal="true" aria-labelledby="area-title" aria-hidden="true" inert>
+<div id="members-drawer" class="members-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-family-name" aria-hidden="true" inert>
     <div class="drawer-header drawer-top">
-        <h2 id="area-title" class="drawer-title">Area riservata</h2>
-        <button type="button" id="close-drawer-btn" class="icon-btn" aria-label="Chiudi pannello">
-            <span aria-hidden="true">×</span>
+        <h2 class="drawer-title" id="drawer-family-name">Famiglia</h2>
+        <button type="button" id="close-drawer-btn" class="icon-btn" aria-label="Chiudi menu">
+            <i data-lucide="x" aria-hidden="true"></i>
         </button>
     </div>
     <div class="drawer-body">
-        <section class="drawer-family-card" aria-labelledby="drawer-family-name">
-            <div class="drawer-family-heading">
-                <span class="drawer-family-icon" aria-hidden="true"><i data-lucide="users"></i></span>
-                <h3 class="drawer-family-name" id="drawer-family-name">Famiglia</h3>
+        <div class="invite-code-row">
+            <div class="invite-code-block">
+                <span class="invite-code-label">Codice di invito</span>
+                <span class="invite-code-value" id="drawer-invite-code">—</span>
             </div>
-            <div class="invite-code-row">
-                <div class="invite-code-block">
-                    <span class="invite-code-label">Codice di invito</span>
-                    <span class="invite-code-value" id="drawer-invite-code">—</span>
-                </div>
-                <button type="button" id="copy-code-btn" class="copy-btn" aria-label="Copia codice di invito">
-                    <i data-lucide="copy" aria-hidden="true"></i> Copia
-                </button>
-            </div>
-        </section>
+            <button type="button" id="copy-code-btn" class="text-action-btn" aria-label="Copia codice di invito">Copia</button>
+        </div>
 
         <section class="drawer-section drawer-requests" id="pending-requests-section" style="display:none;" aria-labelledby="drawer-requests-title">
             <h3 class="drawer-section-title" id="drawer-requests-title">
-                <i data-lucide="clock" aria-hidden="true"></i>
                 Richieste in attesa
             </h3>
             <ul id="pending-requests-list" class="members-list"></ul>
@@ -372,15 +313,14 @@
         </section>
 
         <section class="drawer-section" aria-labelledby="drawer-settings-title">
-            <h3 class="drawer-section-title" id="drawer-settings-title">Profilo e preferenze</h3>
+            <h3 class="drawer-section-title" id="drawer-settings-title">Preferenze</h3>
             <div class="drawer-menu">
                 <button type="button" class="area-action open-profile"><i data-lucide="user" aria-hidden="true"></i> Il mio profilo</button>
-                <button type="button" class="area-action" id="theme-toggle-btn"></button>
+                <button type="button" class="area-action" id="theme-toggle-btn" role="switch" aria-checked="false"><i data-lucide="moon" aria-hidden="true"></i> <span>Tema scuro</span></button>
                 <div id="push-section" hidden>
                     <button type="button" id="push-btn" class="area-action"><i data-lucide="bell" aria-hidden="true"></i> Attiva notifiche su questo dispositivo</button>
                     <p id="push-status" role="status"></p>
                 </div>
-                <button type="button" id="app-signout-btn" class="area-action"><i data-lucide="log-out" aria-hidden="true"></i> Disconnetti account</button>
             </div>
         </section>
 
@@ -388,20 +328,20 @@
             <h3 class="drawer-section-title" id="drawer-share-title">Condividi l'app</h3>
             <div class="drawer-menu share-row">
                 <span id="share-link"></span>
-                <button type="button" id="copy-link-btn" class="copy-btn" aria-label="Copia il link dell'app">
-                    <i data-lucide="copy" aria-hidden="true"></i> Copia
-                </button>
+                <button type="button" id="copy-link-btn" class="text-action-btn" aria-label="Copia il link dell'app">Copia</button>
             </div>
         </section>
 
         <section class="drawer-section drawer-management" aria-labelledby="drawer-management-title">
-            <h3 class="drawer-section-title" id="drawer-management-title">Gestione della famiglia</h3>
+            <h3 class="drawer-section-title" id="drawer-management-title">Gestione</h3>
             <div class="drawer-menu">
-                <button type="button" id="delete-all-btn" class="area-action"><i data-lucide="trash-2" aria-hidden="true"></i> Svuota la lista della spesa</button>
-                <button type="button" id="leave-family-btn" class="area-action">
+                <button type="button" id="clear-pending-btn" class="area-action"><i data-lucide="eraser" aria-hidden="true"></i> Pulisci i prodotti da comprare</button>
+                <button type="button" id="delete-all-btn" class="area-action danger"><i data-lucide="trash-2" aria-hidden="true"></i> Svuota la lista della spesa</button>
+                <button type="button" id="leave-family-btn" class="area-action danger">
                     <i data-lucide="door-open" aria-hidden="true"></i>
                     <span>Esci dalla famiglia</span>
                 </button>
+                <button type="button" id="app-signout-btn" class="area-action"><i data-lucide="log-out" aria-hidden="true"></i> Disconnetti account</button>
             </div>
         </section>
     </div>
@@ -410,7 +350,7 @@
 <dialog id="profile-dialog" aria-labelledby="profile-title">
     <div class="drawer-header">
         <h2 id="profile-title">Il mio profilo</h2>
-        <button type="button" id="profile-close" class="icon-btn" aria-label="Chiudi profilo">✕</button>
+        <button type="button" id="profile-close" class="icon-btn" aria-label="Chiudi profilo"><i data-lucide="x" aria-hidden="true"></i></button>
     </div>
     <form id="profile-form" class="auth-form">
         <div id="profile-preview" class="avatar avatar-large" aria-hidden="true"></div>
@@ -448,8 +388,8 @@
     <div class="modal-content">
         <p id="modal-message"></p>
         <div class="modal-buttons">
-            <button type="button" id="modal-cancel" class="modal-btn secondary">Annulla</button>
             <button type="button" id="modal-confirm" class="modal-btn primary">Conferma</button>
+            <button type="button" id="modal-cancel" class="modal-btn secondary">Annulla</button>
         </div>
     </div>
 </div>

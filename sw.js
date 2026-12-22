@@ -1,10 +1,10 @@
-const CACHE_NAME = 'lista-spesa-v19'; // Stesso numero di APP_VERSION in app.js
+const CACHE_NAME = 'lista-spesa-v20'; // Stesso numero di APP_VERSION in app.js
 
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './styles.css?v=logo-carrello',
-    './app.js?v=lista-composer',
+    './styles.css?v=essenziale',
+    './app.js?v=essenziale',
     './firebase-config.js',
     './family.js',
     './profile.js?v=ritaglio-profilo',
