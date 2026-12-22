@@ -78,7 +78,11 @@ function action(button, run) {
 }
 
 function markOwner() {
-    for (const row of el('members-list').children) row.classList.toggle('owner', row.dataset.uid === ownerId);
+    for (const row of el('members-list').children) {
+        const owner = row.dataset.uid === ownerId;
+        row.classList.toggle('owner', owner);
+        row.querySelector('button').hidden = !admin || owner;
+    }
 }
 
 function peopleList(snapshot, pending) {
@@ -105,6 +109,17 @@ function peopleList(snapshot, pending) {
                 action(button, () => approve ? child.ref.update({status: 'approved'}) : child.ref.remove());
                 row.append(button);
             }
+        }
+        if (!pending) {
+            const remove = document.createElement('button');
+            remove.textContent = 'Rimuovi';
+            remove.id = 'remove-' + child.key;
+            label.id = 'member-' + child.key;
+            remove.setAttribute('aria-labelledby', remove.id + ' ' + label.id);
+            remove.onclick = () => showModal('Rimuovere ' + label.textContent + ' dalla famiglia? Non vedrà più la lista.', () => {
+                child.ref.remove().catch(() => showInfoModal('Operazione non riuscita. Controlla la connessione e riprova.'));
+            });
+            row.append(remove);
         }
         list.append(row);
     });

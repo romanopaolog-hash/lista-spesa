@@ -1,7 +1,7 @@
 let db, itemsRef;
 
 // Da aumentare a ogni pubblicazione insieme a CACHE_NAME in sw.js: fa comparire l'avviso di nuova versione.
-const APP_VERSION = '20';
+const APP_VERSION = '21';
 
 // Campo richiesto dalle regole Firebase anche per i prodotti senza reparto.
 const DEFAULT_CATEGORY = 'Altro';
