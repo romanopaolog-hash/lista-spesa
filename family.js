@@ -308,6 +308,12 @@ action(el('copy-code-btn'), async () => {
     await navigator.clipboard.writeText(family.key);
     showInfoModal('Codice di invito copiato.');
 });
+const appLink = new URL('./', location.href).href;
+el('share-link').textContent = appLink;
+action(el('copy-link-btn'), async () => {
+    await navigator.clipboard.writeText(appLink);
+    showInfoModal('Link dell’app copiato.');
+});
 for (const id of ['pending','app','onboarding']) action(el(id + '-signout-btn'), async () => { await forgetPushOwner().catch(() => {}); await auth.signOut(); });
 
 initProfileEditor();
@@ -315,6 +321,7 @@ initProfileEditor();
 try {
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
+    db.ref(); // Apre la connessione al database mentre si compila il login.
     auth = firebase.auth();
     auth.languageCode = 'it';
     auth.onAuthStateChanged(session, accessError);

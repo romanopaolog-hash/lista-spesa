@@ -1,14 +1,23 @@
 let db, itemsRef;
 
+// Da aumentare a ogni pubblicazione insieme a CACHE_NAME in sw.js: fa comparire l'avviso di nuova versione.
+const APP_VERSION = '19';
+
 // Campo richiesto dalle regole Firebase anche per i prodotti senza reparto.
 const DEFAULT_CATEGORY = 'Altro';
-const FREQUENT_PREVIEW_LIMIT = 5;
+const CHECK_DELAY = 220;
+const LONG_PRESS_DELAY = 500;
+const SETTLE_DELAY = 200;
 
 let purchaseHistory = {};
 let hiddenFrequent = {};
 
 let currentQty = 1;
 let latestItems = {};
+let openItemId = null;
+const checkingItems = new Set();
+let pressedItemId;
+let settleUntil = 0;
 
 let wakeLockSentinel = null;
 let wakeLockEnabled = false;
@@ -25,9 +34,12 @@ const deleteAllBtn = document.getElementById('delete-all-btn');
 const clearPendingBtn = document.getElementById('clear-pending-btn');
 const clearBoughtBtn = document.getElementById('clear-bought-btn');
 const pendingContainer = document.getElementById('pending-container');
+const boughtSection = document.getElementById('bought-section');
 const boughtList = document.getElementById('bought-list');
 const pendingCount = document.getElementById('pending-count');
 const boughtCount = document.getElementById('bought-count');
+const favoritesSection = document.querySelector('.favorites-section');
+const frequentEditBtn = document.getElementById('frequent-edit');
 const syncStatusEl = document.getElementById('sync-status');
 const syncDotEl = document.getElementById('sync-dot');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -94,11 +106,11 @@ function applyTheme(theme) {
     if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
         themeToggleBtn.innerHTML = '<i data-lucide="sun" id="theme-icon"></i> Tema chiaro';
-        if (themeColorMeta) themeColorMeta.setAttribute('content', '#121212');
+        if (themeColorMeta) themeColorMeta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim());
     } else {
         document.documentElement.setAttribute('data-theme', 'light');
         themeToggleBtn.innerHTML = '<i data-lucide="moon" id="theme-icon"></i> Tema scuro';
-        if (themeColorMeta) themeColorMeta.setAttribute('content', '#1f6f4a');
+        if (themeColorMeta) themeColorMeta.setAttribute('content', '#1b5a47');
     }
     refreshIcons();
 }
@@ -203,7 +215,7 @@ function addItem() {
     for (const key in latestItems) {
         const existing = latestItems[key];
         if (existing && !existing.bought && existing.name && existing.name.toLowerCase() === name.toLowerCase()) {
-            showInfoModal(`“${name}” è già nella lista! Puoi modificarne la quantità direttamente sotto.`);
+            showInfoModal(`“${name}” è già nella lista! Puoi modificarne la quantità dalle opzioni del prodotto.`);
             resetInputs();
             return;
         }
@@ -229,7 +241,9 @@ addBtn.addEventListener('click', addItem);
 
 [itemInput, noteInput].forEach((input) => {
     input.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') addItem();
+        if (e.key !== 'Enter') return;
+        addItem();
+        itemInput.focus(); // Dopo l'aggiunta il campo nota scompare: la tastiera resta aperta sul nome.
     });
 });
 
@@ -240,6 +254,33 @@ function toggleBought(id, currentStatus) {
         ['items/' + id + '/bought']: !currentStatus,
         ['purchases/' + id]: currentStatus ? null : { name: item.name, category: item.category }
     }).catch(shoppingError);
+}
+
+// Dopo la spunta le righe salgono: il tocco vale solo se era iniziato su questa riga, a lista ferma.
+function isMisplacedTap(id) {
+    const pressed = pressedItemId;
+    pressedItemId = undefined; // Tastiera e lettori di schermo possono cliccare senza pointerdown.
+    return pressed !== undefined && pressed !== id;
+}
+
+// Mostra la spunta per un attimo prima di spostare la riga; ignora il doppio tocco.
+function checkItem(id, currentStatus) {
+    if (checkingItems.has(id)) return;
+    const ref = itemsRef;
+    const reduceMotion = prefersReducedMotion();
+    checkingItems.add(id);
+    if (openItemId === id) openItemId = null;
+    if (reduceMotion) {
+        toggleBought(id, currentStatus);
+        settleUntil = performance.now() + SETTLE_DELAY;
+    } else itemRow(id)?.classList.add('checking');
+    setTimeout(() => {
+        checkingItems.delete(id);
+        itemRow(id)?.classList.remove('checking');
+        if (reduceMotion || ref !== itemsRef || Boolean(latestItems[id]?.bought) !== currentStatus) return;
+        toggleBought(id, currentStatus);
+        settleUntil = performance.now() + SETTLE_DELAY;
+    }, reduceMotion ? 500 : CHECK_DELAY);
 }
 
 function updateQty(id, delta) {
@@ -293,14 +334,10 @@ function renderFrequentProducts() {
     const ranked = [...products.values()].filter(product => !hiddenFrequent[frequentId(product.name)]).sort((a, b) =>
         b.count - a.count || a.name.localeCompare(b.name, 'it'));
     const bar = document.getElementById('frequent-products');
-    const more = document.getElementById('frequent-more');
-    const extra = document.getElementById('frequent-extra');
     bar.replaceChildren();
-    extra.replaceChildren();
-    more.hidden = ranked.length <= FREQUENT_PREVIEW_LIMIT;
-    if (more.hidden) more.open = false;
-    if (!ranked.length) bar.textContent = 'I prodotti acquistati appariranno qui.';
-    for (const [index, product] of ranked.entries()) {
+    favoritesSection.hidden = !ranked.length;
+    if (!ranked.length) setFrequentEditing(false);
+    for (const product of ranked) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'fav-chip';
@@ -324,9 +361,17 @@ function renderFrequentProducts() {
             if (ref) ref.set(true).catch(shoppingError);
         };
         chip.append(button, remove);
-        (index < FREQUENT_PREVIEW_LIMIT ? bar : extra).append(chip);
+        bar.append(chip);
     }
 }
+
+function setFrequentEditing(editing) {
+    favoritesSection.classList.toggle('editing', editing);
+    frequentEditBtn.setAttribute('aria-pressed', String(editing));
+    frequentEditBtn.textContent = editing ? 'Fine' : 'Modifica';
+}
+
+frequentEditBtn.onclick = () => setFrequentEditing(!favoritesSection.classList.contains('editing'));
 
 function frequentId(name) {
     return Array.from(new TextEncoder().encode(productKey(name)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -367,20 +412,42 @@ function addFrequentProduct(product) {
 }
 
 // ---------- Rendering Lista Prodotti ----------
+function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function itemRow(id) {
+    return document.querySelector(`.shopping-item[data-item-id="${CSS.escape(id)}"]`);
+}
+
+function setOpenItem(id) {
+    openItemId = id;
+    renderItems(latestItems);
+    if (!id) return;
+    // Le azioni appena aperte non devono restare sotto il composer.
+    const hidden = itemRow(id).getBoundingClientRect().bottom - document.querySelector('.composer').getBoundingClientRect().top;
+    if (hidden > 0) window.scrollBy(0, hidden + 8);
+}
+
 function createItemElement(id, item) {
     const qty = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
     const isBought = Boolean(item.bought);
     const noteText = item.note ? String(item.note).trim() : '';
 
     const li = document.createElement('li');
-    li.className = `shopping-item ${isBought ? 'bought' : ''}`;
+    li.className = 'shopping-item';
+    li.classList.toggle('bought', isBought);
+    li.classList.toggle('open', id === openItemId);
+    li.classList.toggle('checking', checkingItems.has(id) && !prefersReducedMotion());
+    li.dataset.itemId = id;
 
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'item-info';
-    toggle.dataset.itemId = id;
     toggle.setAttribute('aria-pressed', String(isBought));
-    toggle.addEventListener('click', () => toggleBought(id, isBought));
+    toggle.addEventListener('click', () => {
+        if (!isMisplacedTap(id)) checkItem(id, isBought);
+    });
 
     const checkCircle = document.createElement('span');
     checkCircle.className = 'check-circle';
@@ -403,6 +470,24 @@ function createItemElement(id, item) {
     }
 
     toggle.append(checkCircle, textGroup);
+
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'item-more';
+    moreBtn.setAttribute('aria-expanded', String(id === openItemId));
+    moreBtn.setAttribute('aria-label', `Quantità e opzioni di ${item.name}, quantità ${qty}`);
+    if (qty > 1) {
+        const badge = document.createElement('span');
+        badge.className = 'qty-badge';
+        badge.textContent = String(qty);
+        moreBtn.append(badge);
+    } else {
+        moreBtn.textContent = '⋯';
+    }
+    moreBtn.addEventListener('click', () => setOpenItem(id === openItemId ? null : id));
+
+    li.append(toggle, moreBtn);
+    if (id !== openItemId) return li;
 
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'item-actions';
@@ -435,20 +520,25 @@ function createItemElement(id, item) {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'delete-item-btn';
-    delBtn.appendChild(createLucideIcon('x'));
+    const delLabel = document.createElement('span');
+    delLabel.textContent = 'Elimina';
+    delBtn.append(createLucideIcon('trash-2'), delLabel);
     delBtn.setAttribute('aria-label', `Elimina ${item.name}`);
     delBtn.addEventListener('click', () => deleteItem(id));
 
     actionsDiv.appendChild(qtyPill);
     actionsDiv.appendChild(delBtn);
 
-    li.appendChild(toggle);
     li.appendChild(actionsDiv);
     return li;
 }
 
 function renderItems(data) {
-    const focusedToggle = document.activeElement?.dataset.itemId;
+    const focused = document.activeElement;
+    const focusedRow = focused?.closest('.shopping-item');
+    const focusedIndex = focusedRow ? [...focusedRow.querySelectorAll('button')].indexOf(focused) : -1;
+    const focusedPosition = focusedRow ? [...focusedRow.parentElement.children].indexOf(focusedRow) : -1;
+    if (!data[openItemId]?.name) openItemId = null;
     pendingContainer.innerHTML = '';
     boughtList.innerHTML = '';
 
@@ -477,18 +567,61 @@ function renderItems(data) {
 
     pendingCount.textContent = pCount;
     boughtCount.textContent = bCount;
-    const total = pCount + bCount;
-    document.getElementById('basket-progress').hidden = total === 0;
-    const meter = document.getElementById('basket-meter');
-    meter.max = total || 1;
-    meter.value = bCount;
-    document.getElementById('basket-caption').textContent = `Nel carrello · ${bCount} di ${total}`;
     clearPendingBtn.hidden = !pCount;
-    clearBoughtBtn.hidden = !bCount;
-    if (focusedToggle) {
-        document.querySelector(`.item-info[data-item-id="${CSS.escape(focusedToggle)}"]`)?.focus({preventScroll: true});
+    boughtSection.hidden = !bCount;
+    if (!bCount) boughtSection.open = false;
+    const row = focusedRow && itemRow(focusedRow.dataset.itemId);
+    if (row) {
+        const buttons = row.querySelectorAll('button');
+        const collapsed = boughtSection.contains(row) && !boughtSection.open;
+        // Riga finita in Comprati chiuso: si prosegue da quella che ne ha preso il posto.
+        const pending = pendingContainer.querySelectorAll('.item-info');
+        (collapsed ? pending[Math.min(focusedPosition, pCount - 1)] || boughtSection.querySelector('summary') : buttons[focusedIndex] || buttons[1]).focus({preventScroll: true});
     }
     refreshIcons();
+}
+
+// ---------- Pressione lunga: apre le opzioni della riga ----------
+let longPress = null;
+let ignoreNextClick = false;
+
+function openFromPress(id) {
+    cancelLongPress();
+    ignoreNextClick = true;
+    if (id !== openItemId && latestItems[id]) setOpenItem(id);
+}
+
+function cancelLongPress() {
+    clearTimeout(longPress?.timer);
+    longPress = null;
+}
+
+document.addEventListener('pointerdown', event => {
+    cancelLongPress();
+    ignoreNextClick = false;
+    const id = event.target.closest('.item-info')?.parentElement.dataset.itemId;
+    pressedItemId = event.timeStamp < settleUntil ? null : id;
+    if (!id || event.button !== 0 || !event.isPrimary) return;
+    longPress = {x: event.clientX, y: event.clientY, timer: setTimeout(openFromPress, LONG_PRESS_DELAY, id)};
+});
+document.addEventListener('pointermove', event => {
+    if (longPress && Math.hypot(event.clientX - longPress.x, event.clientY - longPress.y) > 10) cancelLongPress();
+});
+document.addEventListener('pointerup', cancelLongPress);
+document.addEventListener('pointercancel', cancelLongPress);
+for (const list of [pendingContainer, boughtList]) {
+    list.addEventListener('contextmenu', event => {
+        const row = event.target.closest('.shopping-item');
+        if (!row) return;
+        event.preventDefault();
+        // Se la pressione lunga ha già aperto una riga, sotto il dito può essercene un'altra.
+        if (!ignoreNextClick) openFromPress(row.dataset.itemId);
+    });
+    // Il click che chiude la pressione lunga non deve segnare il prodotto; quelli da tastiera hanno detail 0.
+    list.addEventListener('click', event => {
+        if (ignoreNextClick && event.detail) event.stopPropagation();
+        ignoreNextClick = false;
+    }, true);
 }
 
 // Render iniziale immediato
@@ -560,10 +693,35 @@ window.addEventListener('appinstalled', () => {
 showInstallBannerIfNeeded();
 refreshIcons();
 
+// ---------- Avviso di nuova versione ----------
+function showVersionNotice(message, canReload) {
+    document.getElementById('version-message').textContent = message;
+    document.getElementById('version-reload').hidden = !canReload;
+    document.getElementById('version-content').hidden = false;
+}
+
+document.getElementById('version-reload').onclick = () => location.reload();
+document.getElementById('version-close').onclick = () => { document.getElementById('version-content').hidden = true; };
+
+// All'avvio con la rete i file sono già quelli nuovi: basta segnalarlo una volta.
+const lastVersion = localStorage.getItem('appVersion');
+if (lastVersion && lastVersion !== APP_VERSION) showVersionNotice('L’app è stata aggiornata alla nuova versione.', false);
+localStorage.setItem('appVersion', APP_VERSION);
+
 // ---------- Registrazione Service Worker ----------
 if ('serviceWorker' in navigator) {
+    // Il nuovo service worker ha già riempito la sua cache: se il numero supera il nostro, la pagina aperta è vecchia.
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+        const versions = (await caches.keys()).map(key => Number(key.match(/^lista-spesa-v(\d+)$/)?.[1]));
+        if (versions.some(version => version > Number(APP_VERSION))) showVersionNotice('È disponibile una nuova versione dell’app.', true);
+    });
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
+        navigator.serviceWorker.register('./sw.js').then(registration => {
+            // L'app installata può restare aperta per giorni: ricontrolla quando torna in primo piano.
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') registration.update().catch(() => {});
+            });
+        }).catch((err) => {
             console.warn('Service Worker non registrato:', err);
         });
     });

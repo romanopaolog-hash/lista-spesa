@@ -2,10 +2,10 @@
 <html lang="it" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>La nostra spesa</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1f6f4a" id="theme-color-meta">
+    <meta name="theme-color" content="#1b5a47" id="theme-color-meta">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="La nostra spesa">
@@ -13,14 +13,21 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css?v=ritaglio-profilo">
-    <!-- Firebase SDK compat (Auth + Database) -->
-    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" integrity="sha384-vUeQRrZnYEGSJG28QTRheyEPzsOvJZ7eZtcwAXRYwqdXxbds3zzelpA5IkfJst4T" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" integrity="sha384-8vGoPNF0eSBQDVwYPTtpMBKGLPlwt3i4Fcm0S2n/yBS9Hm/K73f8BEbq5QVm8LGu" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js" integrity="sha384-/QOgDjfwEvqJ0UAwKZH8I3TZ4W8ebk7PDk6UWIYc2hGanbyE65QrNB0VQuDeVkGe" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js" integrity="sha384-5WJ99bIYbsJfgaV3f0afj7A8iNn2FA+GRuSjwbC91dcXHPEg2z4sJNBAXXvxr+KN" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="styles.css?v=logo-carrello">
+    <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';</script>
+    <!-- Tutti gli script sono defer: la pagina appare subito e l'ordine resta garantito. -->
+    <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" integrity="sha384-vUeQRrZnYEGSJG28QTRheyEPzsOvJZ7eZtcwAXRYwqdXxbds3zzelpA5IkfJst4T" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" integrity="sha384-8vGoPNF0eSBQDVwYPTtpMBKGLPlwt3i4Fcm0S2n/yBS9Hm/K73f8BEbq5QVm8LGu" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js" integrity="sha384-5WJ99bIYbsJfgaV3f0afj7A8iNn2FA+GRuSjwbC91dcXHPEg2z4sJNBAXXvxr+KN" crossorigin="anonymous"></script>
+    <script defer src="firebase-config.js"></script>
+    <script defer src="app.js?v=lista-composer"></script>
+    <script defer src="profile.js?v=ritaglio-profilo"></script>
+    <script defer src="family.js"></script>
+    <script defer src="notifications.js"></script>
+    <!-- Non servono per accedere: vengono eseguiti per ultimi. -->
+    <script defer onload="refreshIcons()" src="https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js" integrity="sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js" integrity="sha384-/QOgDjfwEvqJ0UAwKZH8I3TZ4W8ebk7PDk6UWIYc2hGanbyE65QrNB0VQuDeVkGe" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -29,9 +36,7 @@
 ══════════════════════════════════════════ -->
 <div id="screen-loading" class="screen screen-active screen-center">
     <div class="loading-wrap">
-        <div class="brand-icon-wrap brand-icon-large" aria-hidden="true">
-            <i data-lucide="shopping-basket"></i>
-        </div>
+        <img src="icons/icon-192.png" alt="" class="brand-logo brand-logo-large" width="72" height="72">
         <div class="spinner" aria-label="Caricamento..."></div>
     </div>
 </div>
@@ -42,14 +47,20 @@
 <div id="screen-auth" class="screen screen-center">
     <div class="auth-card">
         <div class="auth-header">
-            <div class="brand-icon-wrap brand-icon-medium" aria-hidden="true">
-                <i data-lucide="shopping-basket"></i>
-            </div>
+            <img src="icons/icon-192.png" alt="" class="brand-logo brand-logo-large" width="72" height="72">
             <h1 class="auth-title">La nostra spesa</h1>
             <p class="auth-subtitle">La lista condivisa della tua famiglia</p>
         </div>
 
-        <button type="button" id="google-login" class="google-signin btn-full"><span class="google-mark" aria-hidden="true">G</span> Continua con Google</button>
+        <button type="button" id="google-login" class="google-signin btn-full">
+            <svg class="google-mark" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            Continua con Google
+        </button>
         <p id="google-error" class="auth-error" role="alert" hidden></p>
 
         <div class="auth-tabs" role="tablist">
@@ -229,9 +240,7 @@
         <!-- App Bar -->
         <header class="app-header">
             <div class="header-brand">
-                <div class="brand-icon-wrap" aria-hidden="true">
-                    <i data-lucide="shopping-basket"></i>
-                </div>
+                <img src="icons/icon-192.png" alt="" class="brand-logo" width="44" height="44">
                 <div class="brand-text">
                     <span class="eyebrow" id="family-name-label">LISTA CONDIVISA</span>
                     <h1 id="app-family-name">La nostra spesa</h1>
@@ -246,41 +255,7 @@
                     <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
             </div>
-            <div class="basket-progress" id="basket-progress" hidden>
-                <label for="basket-meter" id="basket-caption"></label>
-                <progress id="basket-meter" max="1" value="0"></progress>
-            </div>
         </header>
-
-        <!-- Scheda Inserimento -->
-        <section class="input-card" aria-label="Aggiungi un prodotto">
-            <div class="input-row-main">
-                <div class="input-field-wrap">
-                    <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Nome del prodotto" autocomplete="off" enterkeyhint="done">
-                </div>
-                <div class="quantity-controls" role="group" aria-label="Quantità">
-                    <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><span aria-hidden="true">−</span></button>
-                    <span id="item-qty" aria-live="polite">1</span>
-                    <button type="button" id="increase-qty" aria-label="Aumenta quantità"><span aria-hidden="true">+</span></button>
-                </div>
-            </div>
-            <div class="input-row-main">
-                <div class="input-field-wrap input-row-secondary">
-                    <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
-                    <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota opzionale" autocomplete="off">
-                </div>
-                <button type="button" id="add-btn">Aggiungi</button>
-            </div>
-        </section>
-
-        <section class="favorites-section" aria-labelledby="frequent-title">
-            <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
-            <div id="frequent-products" class="frequent-products"></div>
-            <details id="frequent-more" hidden>
-                <summary>Altri acquisti</summary>
-                <div id="frequent-extra" class="frequent-products"></div>
-            </details>
-        </section>
 
         <!-- DA COMPRARE -->
         <section class="list-sheet" aria-labelledby="pending-title">
@@ -298,31 +273,61 @@
             <ul id="pending-container" class="shopping-list"></ul>
 
             <!-- COMPRATI -->
-            <div class="section-header">
-                <div class="section-title-wrap">
+            <details id="bought-section" class="bought-section" hidden>
+                <summary class="bought-summary">
                     <h2 class="section-title">Comprati</h2>
                     <span id="bought-count" class="badge">0</span>
-                </div>
+                </summary>
                 <button type="button" id="clear-bought-btn" class="clear-list-btn"><i data-lucide="eraser"></i><span>Pulisci</span></button>
-            </div>
-            <ul id="bought-list" class="shopping-list"></ul>
+                <ul id="bought-list" class="shopping-list"></ul>
+            </details>
         </section>
-    </main>
 
-    <!-- Banner Installazione PWA -->
-    <div id="install-banner" class="install-banner" style="display:none;" role="region">
-        <div class="install-banner-content">
-            <img src="icons/icon-192.png" alt="" class="install-banner-icon" width="38" height="38">
-            <div class="install-banner-text">
-                <strong>Installa La nostra spesa</strong>
-                <span id="install-banner-desc"></span>
+        <!-- Banner Installazione PWA -->
+        <div id="install-banner" class="install-banner" style="display:none;" role="region">
+            <div class="install-banner-content">
+                <img src="icons/icon-192.png" alt="" class="install-banner-icon" width="38" height="38">
+                <div class="install-banner-text">
+                    <strong>Installa La nostra spesa</strong>
+                    <span id="install-banner-desc"></span>
+                </div>
+            </div>
+            <div class="install-banner-actions">
+                <button type="button" id="install-action-btn" class="install-primary-btn" style="display:none;">Installa</button>
+                <button type="button" id="install-dismiss-btn" class="install-close-btn" aria-label="Chiudi"><i data-lucide="x"></i></button>
             </div>
         </div>
-        <div class="install-banner-actions">
-            <button type="button" id="install-action-btn" class="install-primary-btn" style="display:none;">Installa</button>
-            <button type="button" id="install-dismiss-btn" class="install-close-btn"><i data-lucide="x"></i></button>
+
+        <!-- Acquisti frequenti e inserimento, sempre a portata di pollice -->
+        <div class="composer">
+            <section class="favorites-section" aria-labelledby="frequent-title" hidden>
+                <div class="favorites-head">
+                    <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
+                    <button type="button" id="frequent-edit" class="text-action-btn" aria-pressed="false">Modifica</button>
+                </div>
+                <div id="frequent-products" class="frequent-products"></div>
+            </section>
+            <section class="input-card" aria-label="Aggiungi un prodotto">
+                <div class="input-row-main">
+                    <div class="input-field-wrap">
+                        <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Aggiungi un prodotto" autocomplete="off" enterkeyhint="done">
+                    </div>
+                    <button type="button" id="add-btn" aria-label="Aggiungi prodotto"><span aria-hidden="true">+</span></button>
+                </div>
+                <div class="input-row-main composer-details">
+                    <div class="quantity-controls" role="group" aria-label="Quantità">
+                        <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><span aria-hidden="true">−</span></button>
+                        <span id="item-qty" aria-live="polite">1</span>
+                        <button type="button" id="increase-qty" aria-label="Aumenta quantità"><span aria-hidden="true">+</span></button>
+                    </div>
+                    <div class="input-field-wrap input-row-secondary">
+                        <i data-lucide="sticky-note" class="note-leading-icon" aria-hidden="true"></i>
+                        <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota opzionale" autocomplete="off">
+                    </div>
+                </div>
+            </section>
         </div>
-    </div>
+    </main>
 </div>
 
 <!-- ══════════════════════════════════════════
@@ -379,6 +384,16 @@
             </div>
         </section>
 
+        <section class="drawer-section" aria-labelledby="drawer-share-title">
+            <h3 class="drawer-section-title" id="drawer-share-title">Condividi l'app</h3>
+            <div class="drawer-menu share-row">
+                <span id="share-link"></span>
+                <button type="button" id="copy-link-btn" class="copy-btn" aria-label="Copia il link dell'app">
+                    <i data-lucide="copy" aria-hidden="true"></i> Copia
+                </button>
+            </div>
+        </section>
+
         <section class="drawer-section drawer-management" aria-labelledby="drawer-management-title">
             <h3 class="drawer-section-title" id="drawer-management-title">Gestione della famiglia</h3>
             <div class="drawer-menu">
@@ -419,6 +434,15 @@
     </form>
 </dialog>
 
+<!-- Avviso di nuova versione -->
+<div id="version-notice" class="version-notice" role="status">
+    <div id="version-content" hidden>
+        <span id="version-message"></span>
+        <button type="button" id="version-reload" class="install-primary-btn">Aggiorna</button>
+        <button type="button" id="version-close" class="install-close-btn" aria-label="Chiudi avviso"><span aria-hidden="true">×</span></button>
+    </div>
+</div>
+
 <!-- Modale Globale -->
 <div id="custom-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true">
     <div class="modal-content">
@@ -430,10 +454,5 @@
     </div>
 </div>
 
-<script src="firebase-config.js"></script>
-<script src="app.js?v=frequenti5"></script>
-<script src="profile.js?v=ritaglio-profilo"></script>
-<script src="family.js"></script>
-<script src="notifications.js"></script>
 </body>
 </html>
