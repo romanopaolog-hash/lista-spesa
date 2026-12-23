@@ -40,7 +40,6 @@ function clearFamilyView() {
     subscriptions.splice(0).forEach(stop => stop());
     clearMemberProfiles();
     drawer(false);
-    setComposerOpen(false);
     setSyncState(true);
     ownerId = null;
     admin = false;

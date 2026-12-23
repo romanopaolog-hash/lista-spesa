@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>La nostra spesa</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ffffff" id="theme-color-meta">
+    <meta name="theme-color" content="#f5f6f2" id="theme-color-meta">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="La nostra spesa">
@@ -13,15 +13,15 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=rimuovi">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="styles.css?v=semplice">
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';</script>
     <!-- Tutti gli script sono defer: la pagina appare subito e l'ordine resta garantito. -->
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" integrity="sha384-vUeQRrZnYEGSJG28QTRheyEPzsOvJZ7eZtcwAXRYwqdXxbds3zzelpA5IkfJst4T" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" integrity="sha384-8vGoPNF0eSBQDVwYPTtpMBKGLPlwt3i4Fcm0S2n/yBS9Hm/K73f8BEbq5QVm8LGu" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js" integrity="sha384-5WJ99bIYbsJfgaV3f0afj7A8iNn2FA+GRuSjwbC91dcXHPEg2z4sJNBAXXvxr+KN" crossorigin="anonymous"></script>
     <script defer src="firebase-config.js"></script>
-    <script defer src="app.js?v=rimuovi"></script>
+    <script defer src="app.js?v=semplice"></script>
     <script defer src="profile.js?v=ritaglio-profilo"></script>
     <script defer src="family.js"></script>
     <script defer src="notifications.js"></script>
@@ -212,31 +212,61 @@
 ══════════════════════════════════════════ -->
 <div id="screen-app" class="screen">
     <main class="container">
-        <!-- App Bar -->
         <header class="app-header">
-            <h1 id="pending-title">Da comprare</h1>
-            <button type="button" id="wake-lock-btn" class="icon-btn" aria-pressed="false" aria-label="Tieni lo schermo acceso" title="Tieni lo schermo acceso">
-                <i data-lucide="smartphone" aria-hidden="true"></i>
-            </button>
-            <button type="button" id="members-btn" class="icon-btn" aria-label="Menu" title="Menu" aria-controls="members-drawer" aria-expanded="false">
-                <i data-lucide="menu" aria-hidden="true"></i>
-            </button>
+            <div class="header-row">
+                <span class="eyebrow">Lista condivisa</span>
+                <button type="button" id="members-btn" class="icon-btn" aria-label="Menu" title="Menu" aria-controls="members-drawer" aria-expanded="false">
+                    <i data-lucide="menu" aria-hidden="true"></i>
+                </button>
+            </div>
+            <h1>La nostra spesa</h1>
+            <p>Tutti gli aggiornamenti appaiono subito per chi è collegato.</p>
         </header>
 
-        <section class="list-sheet" aria-labelledby="pending-title">
+        <section class="input-section" aria-label="Aggiungi un prodotto">
+            <div class="input-row">
+                <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Es. latte, pane, detersivo…" autocomplete="off" enterkeyhint="done">
+                <div class="quantity-controls" role="group" aria-label="Quantità">
+                    <button type="button" id="decrease-qty" aria-label="Diminuisci quantità">−</button>
+                    <span id="item-qty" aria-live="polite">1</span>
+                    <button type="button" id="increase-qty" aria-label="Aumenta quantità">+</button>
+                </div>
+            </div>
+            <!-- Compare via CSS quando si scrive il nome -->
+            <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota (facoltativa)" autocomplete="off">
+            <div class="input-row">
+                <button type="button" id="add-btn">Aggiungi</button>
+                <button type="button" id="delete-all-btn">Elimina tutto</button>
+            </div>
             <p id="sync-status" class="sync-status" role="status"></p>
-            <ul id="pending-container" class="shopping-list"></ul>
+        </section>
 
-            <!-- COMPRATI -->
-            <details id="bought-section" class="bought-section" hidden>
-                <summary class="bought-summary"><h2>Comprati</h2></summary>
-                <ul id="bought-list" class="shopping-list"></ul>
-                <button type="button" id="clear-bought-btn" class="text-action-btn">Pulisci i comprati</button>
-            </details>
+        <section class="favorites-section" aria-labelledby="frequent-title" hidden>
+            <div class="section-header">
+                <h2 id="frequent-title">Frequenti</h2>
+                <button type="button" id="frequent-edit" class="text-action-btn" aria-pressed="false">Modifica</button>
+            </div>
+            <div id="frequent-products" class="frequent-products"></div>
+        </section>
+
+        <section aria-labelledby="pending-title">
+            <div class="section-header">
+                <h2 id="pending-title">Da comprare</h2>
+                <button type="button" id="clear-pending-btn" class="clear-list-btn" aria-label="Pulisci lista da comprare">Pulisci lista</button>
+            </div>
+            <ul id="pending-container" class="shopping-list"></ul>
+        </section>
+
+        <section aria-labelledby="bought-title">
+            <div class="section-header">
+                <h2 id="bought-title">Comprati</h2>
+                <button type="button" id="clear-bought-btn" class="clear-list-btn" aria-label="Pulisci lista comprati">Pulisci lista</button>
+            </div>
+            <ul id="bought-list" class="shopping-list"></ul>
         </section>
 
         <!-- Banner Installazione PWA -->
-        <div id="install-banner" class="install-banner" style="display:none;" role="region">
+        <div id="install-banner" class="install-banner" style="display:none;" role="region" aria-label="Installa l'app">
             <div class="install-banner-content">
                 <img src="icons/icon-192.png" alt="" class="install-banner-icon" width="38" height="38">
                 <div class="install-banner-text">
@@ -248,34 +278,6 @@
                 <button type="button" id="install-action-btn" class="install-primary-btn" style="display:none;">Installa</button>
                 <button type="button" id="install-dismiss-btn" class="install-close-btn" aria-label="Chiudi"><i data-lucide="x"></i></button>
             </div>
-        </div>
-
-        <!-- A riposo c'è solo il campo; toccandolo compaiono frequenti, quantità e nota -->
-        <div id="composer-scrim" class="composer-scrim"></div>
-        <div class="composer">
-            <div class="composer-extra">
-                <div>
-                    <section class="favorites-section" aria-labelledby="frequent-title" hidden>
-                        <div class="favorites-head">
-                            <h2 id="frequent-title" class="favorites-title">Acquisti frequenti</h2>
-                            <button type="button" id="frequent-edit" class="text-action-btn" aria-pressed="false">Modifica</button>
-                        </div>
-                        <div id="frequent-products" class="frequent-products"></div>
-                    </section>
-                    <div class="composer-details">
-                        <div class="quantity-controls" role="group" aria-label="Quantità">
-                            <button type="button" id="decrease-qty" aria-label="Diminuisci quantità"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                            <span id="item-qty" aria-live="polite">1</span>
-                            <button type="button" id="increase-qty" aria-label="Aumenta quantità"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-                        </div>
-                        <input type="text" id="note-input" aria-label="Nota opzionale" maxlength="500" placeholder="Nota" autocomplete="off">
-                    </div>
-                </div>
-            </div>
-            <section class="input-card" aria-label="Aggiungi un prodotto">
-                <input type="text" id="item-input" aria-label="Nome del prodotto" maxlength="160" placeholder="Aggiungi un prodotto" autocomplete="off" enterkeyhint="done">
-                <button type="button" id="add-btn" aria-label="Aggiungi prodotto"><svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-            </section>
         </div>
     </main>
 </div>
@@ -317,6 +319,7 @@
             <div class="drawer-menu">
                 <button type="button" class="area-action open-profile"><i data-lucide="user" aria-hidden="true"></i> Il mio profilo</button>
                 <button type="button" class="area-action" id="theme-toggle-btn" role="switch" aria-checked="false"><i data-lucide="moon" aria-hidden="true"></i> <span>Tema scuro</span></button>
+                <button type="button" class="area-action" id="wake-lock-btn" role="switch" aria-checked="false"><i data-lucide="smartphone" aria-hidden="true"></i> <span>Tieni lo schermo acceso</span></button>
                 <div id="push-section" hidden>
                     <button type="button" id="push-btn" class="area-action"><i data-lucide="bell" aria-hidden="true"></i> Attiva notifiche su questo dispositivo</button>
                     <p id="push-status" role="status"></p>
@@ -335,8 +338,6 @@
         <section class="drawer-section drawer-management" aria-labelledby="drawer-management-title">
             <h3 class="drawer-section-title" id="drawer-management-title">Gestione</h3>
             <div class="drawer-menu">
-                <button type="button" id="clear-pending-btn" class="area-action"><i data-lucide="eraser" aria-hidden="true"></i> Pulisci i prodotti da comprare</button>
-                <button type="button" id="delete-all-btn" class="area-action danger"><i data-lucide="trash-2" aria-hidden="true"></i> Svuota la lista della spesa</button>
                 <button type="button" id="leave-family-btn" class="area-action danger">
                     <i data-lucide="door-open" aria-hidden="true"></i>
                     <span>Esci dalla famiglia</span>

@@ -1,12 +1,11 @@
 let db, itemsRef;
 
 // Da aumentare a ogni pubblicazione insieme a CACHE_NAME in sw.js: fa comparire l'avviso di nuova versione.
-const APP_VERSION = '21';
+const APP_VERSION = '22';
 
 // Campo richiesto dalle regole Firebase anche per i prodotti senza reparto.
 const DEFAULT_CATEGORY = 'Altro';
 const CHECK_DELAY = 220;
-const LONG_PRESS_DELAY = 500;
 const SETTLE_DELAY = 200;
 
 let purchaseHistory = {};
@@ -14,7 +13,6 @@ let hiddenFrequent = {};
 
 let currentQty = 1;
 let latestItems = {};
-let openItemId = null;
 const checkingItems = new Set();
 let pressedItemId;
 let settleUntil = 0;
@@ -34,12 +32,10 @@ const deleteAllBtn = document.getElementById('delete-all-btn');
 const clearPendingBtn = document.getElementById('clear-pending-btn');
 const clearBoughtBtn = document.getElementById('clear-bought-btn');
 const pendingContainer = document.getElementById('pending-container');
-const boughtSection = document.getElementById('bought-section');
 const boughtList = document.getElementById('bought-list');
 const favoritesSection = document.querySelector('.favorites-section');
 const frequentEditBtn = document.getElementById('frequent-edit');
 const syncStatusEl = document.getElementById('sync-status');
-const composer = document.querySelector('.composer');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const themeColorMeta = document.getElementById('theme-color-meta');
 const wakeLockBtn = document.getElementById('wake-lock-btn');
@@ -120,7 +116,7 @@ themeToggleBtn.addEventListener('click', () => {
 
 // ---------- Screen Wake Lock ----------
 function updateWakeLockUI(active) {
-    wakeLockBtn.setAttribute('aria-pressed', String(active));
+    wakeLockBtn.setAttribute('aria-checked', String(active));
 }
 
 async function requestWakeLock() {
@@ -194,23 +190,6 @@ function resetInputs() {
     itemQtySpan.textContent = currentQty;
 }
 
-// ---------- Pannello di aggiunta ----------
-function setComposerOpen(open) {
-    composer.classList.toggle('open', open);
-}
-
-itemInput.addEventListener('focus', () => setComposerOpen(true));
-document.getElementById('composer-scrim').addEventListener('click', () => setComposerOpen(false));
-composer.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    document.activeElement.blur();
-    setComposerOpen(false);
-});
-// Con la tastiera si può tornare alla lista, che il pannello aperto coprirebbe.
-composer.addEventListener('focusout', event => {
-    if (event.relatedTarget?.closest('#screen-app') && !composer.contains(event.relatedTarget)) setComposerOpen(false);
-});
-
 // ---------- Operazioni su Prodotti ----------
 
 function addItem() {
@@ -222,7 +201,7 @@ function addItem() {
     for (const key in latestItems) {
         const existing = latestItems[key];
         if (existing && !existing.bought && existing.name && existing.name.toLowerCase() === name.toLowerCase()) {
-            showInfoModal(`“${name}” è già nella lista! Puoi modificarne la quantità dalle opzioni del prodotto.`);
+            showInfoModal(`“${name}” è già nella lista! Puoi modificarne la quantità dalla lista.`);
             resetInputs();
             return;
         }
@@ -274,7 +253,6 @@ function checkItem(id, currentStatus) {
     const ref = itemsRef;
     const reduceMotion = prefersReducedMotion();
     checkingItems.add(id);
-    if (openItemId === id) openItemId = null;
     if (reduceMotion) {
         toggleBought(id, currentStatus);
         settleUntil = performance.now() + SETTLE_DELAY;
@@ -339,6 +317,7 @@ function renderFrequentProducts() {
     const ranked = [...products.values()].filter(product => !hiddenFrequent[frequentId(product.name)]).sort((a, b) =>
         b.count - a.count || a.name.localeCompare(b.name, 'it'));
     const bar = document.getElementById('frequent-products');
+    const scroll = bar.scrollLeft;
     bar.replaceChildren();
     favoritesSection.hidden = !ranked.length;
     if (!ranked.length) setFrequentEditing(false);
@@ -363,6 +342,7 @@ function renderFrequentProducts() {
         chip.append(button, remove);
         bar.append(chip);
     }
+    bar.scrollLeft = scroll;
 }
 
 function setFrequentEditing(editing) {
@@ -420,15 +400,6 @@ function itemRow(id) {
     return document.querySelector(`.shopping-item[data-item-id="${CSS.escape(id)}"]`);
 }
 
-function setOpenItem(id) {
-    openItemId = id;
-    renderItems(latestItems);
-    if (!id) return;
-    // Le azioni appena aperte non devono restare sotto il composer.
-    const hidden = itemRow(id).getBoundingClientRect().bottom - composer.getBoundingClientRect().top;
-    if (hidden > 0) window.scrollBy(0, hidden + 8);
-}
-
 function createItemElement(id, item) {
     const qty = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
     const isBought = Boolean(item.bought);
@@ -437,7 +408,6 @@ function createItemElement(id, item) {
     const li = document.createElement('li');
     li.className = 'shopping-item';
     li.classList.toggle('bought', isBought);
-    li.classList.toggle('open', id === openItemId);
     li.classList.toggle('checking', checkingItems.has(id) && !prefersReducedMotion());
     li.dataset.itemId = id;
 
@@ -471,24 +441,6 @@ function createItemElement(id, item) {
 
     toggle.append(checkCircle, textGroup);
 
-    const moreBtn = document.createElement('button');
-    moreBtn.type = 'button';
-    moreBtn.className = 'item-more';
-    moreBtn.setAttribute('aria-expanded', String(id === openItemId));
-    moreBtn.setAttribute('aria-label', `Quantità e opzioni di ${item.name}, quantità ${qty}`);
-    if (qty > 1) {
-        const badge = document.createElement('span');
-        badge.className = 'qty-badge';
-        badge.textContent = String(qty);
-        moreBtn.append(badge);
-    } else {
-        moreBtn.textContent = '⋯';
-    }
-    moreBtn.addEventListener('click', () => setOpenItem(id === openItemId ? null : id));
-
-    li.append(toggle, moreBtn);
-    if (id !== openItemId) return li;
-
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'item-actions';
 
@@ -498,7 +450,7 @@ function createItemElement(id, item) {
     const minusBtn = document.createElement('button');
     minusBtn.type = 'button';
     minusBtn.className = 'qty-btn';
-    minusBtn.appendChild(createLucideIcon('minus'));
+    minusBtn.textContent = '−';
     minusBtn.setAttribute('aria-label', `Diminuisci quantità di ${item.name}`);
     minusBtn.addEventListener('click', () => updateQty(id, -1));
 
@@ -509,7 +461,7 @@ function createItemElement(id, item) {
     const plusBtn = document.createElement('button');
     plusBtn.type = 'button';
     plusBtn.className = 'qty-btn';
-    plusBtn.appendChild(createLucideIcon('plus'));
+    plusBtn.textContent = '+';
     plusBtn.setAttribute('aria-label', `Aumenta quantità di ${item.name}`);
     plusBtn.addEventListener('click', () => updateQty(id, 1));
 
@@ -520,16 +472,21 @@ function createItemElement(id, item) {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'delete-item-btn';
-    const delLabel = document.createElement('span');
-    delLabel.textContent = 'Elimina';
-    delBtn.append(createLucideIcon('trash-2'), delLabel);
+    delBtn.textContent = '×';
     delBtn.setAttribute('aria-label', `Elimina ${item.name}`);
     delBtn.addEventListener('click', () => deleteItem(id));
 
     actionsDiv.appendChild(qtyPill);
     actionsDiv.appendChild(delBtn);
 
-    li.appendChild(actionsDiv);
+    li.append(toggle, actionsDiv);
+    return li;
+}
+
+function emptyRow(text) {
+    const li = document.createElement('li');
+    li.className = 'empty-state';
+    li.textContent = text;
     return li;
 }
 
@@ -537,8 +494,6 @@ function renderItems(data) {
     const focused = document.activeElement;
     const focusedRow = focused?.closest('.shopping-item');
     const focusedIndex = focusedRow ? [...focusedRow.querySelectorAll('button')].indexOf(focused) : -1;
-    const focusedPosition = focusedRow ? [...focusedRow.parentElement.children].indexOf(focusedRow) : -1;
-    if (!data[openItemId]?.name) openItemId = null;
     pendingContainer.innerHTML = '';
     boughtList.innerHTML = '';
 
@@ -558,71 +513,17 @@ function renderItems(data) {
         }
     }
 
-    if (pCount === 0) {
-        const empty = document.createElement('li');
-        empty.className = 'empty-state';
-        const title = document.createElement('strong');
-        title.textContent = bCount ? 'Hai preso tutto' : 'La lista è vuota';
-        empty.append(title, 'Scrivi qui sotto quello che manca.');
-        pendingContainer.appendChild(empty);
-    }
-
+    if (!pCount) pendingContainer.append(emptyRow('La lista è vuota. Cosa serve?'));
+    if (!bCount) boughtList.append(emptyRow('Ancora nessun prodotto comprato.'));
     clearPendingBtn.hidden = !pCount;
-    boughtSection.hidden = !bCount;
-    if (!bCount) boughtSection.open = false;
-    const row = focusedRow && itemRow(focusedRow.dataset.itemId);
-    if (row) {
-        const buttons = row.querySelectorAll('button');
-        const collapsed = boughtSection.contains(row) && !boughtSection.open;
-        // Riga finita in Comprati chiuso: si prosegue da quella che ne ha preso il posto.
-        const pending = pendingContainer.querySelectorAll('.item-info');
-        (collapsed ? pending[Math.min(focusedPosition, pCount - 1)] || boughtSection.querySelector('summary') : buttons[focusedIndex] || buttons[1]).focus({preventScroll: true});
-    }
+    clearBoughtBtn.hidden = !bCount;
+    if (focusedRow) itemRow(focusedRow.dataset.itemId)?.querySelectorAll('button')[focusedIndex].focus({preventScroll: true});
     refreshIcons();
 }
 
-// ---------- Pressione lunga: apre le opzioni della riga ----------
-let longPress = null;
-let ignoreNextClick = false;
-
-function openFromPress(id) {
-    cancelLongPress();
-    ignoreNextClick = true;
-    if (id !== openItemId && latestItems[id]) setOpenItem(id);
-}
-
-function cancelLongPress() {
-    clearTimeout(longPress?.timer);
-    longPress = null;
-}
-
 document.addEventListener('pointerdown', event => {
-    cancelLongPress();
-    ignoreNextClick = false;
-    const id = event.target.closest('.item-info')?.parentElement.dataset.itemId;
-    pressedItemId = event.timeStamp < settleUntil ? null : id;
-    if (!id || event.button !== 0 || !event.isPrimary) return;
-    longPress = {x: event.clientX, y: event.clientY, timer: setTimeout(openFromPress, LONG_PRESS_DELAY, id)};
+    pressedItemId = event.timeStamp < settleUntil ? null : event.target.closest('.item-info')?.parentElement.dataset.itemId;
 });
-document.addEventListener('pointermove', event => {
-    if (longPress && Math.hypot(event.clientX - longPress.x, event.clientY - longPress.y) > 10) cancelLongPress();
-});
-document.addEventListener('pointerup', cancelLongPress);
-document.addEventListener('pointercancel', cancelLongPress);
-for (const list of [pendingContainer, boughtList]) {
-    list.addEventListener('contextmenu', event => {
-        const row = event.target.closest('.shopping-item');
-        if (!row) return;
-        event.preventDefault();
-        // Se la pressione lunga ha già aperto una riga, sotto il dito può essercene un'altra.
-        if (!ignoreNextClick) openFromPress(row.dataset.itemId);
-    });
-    // Il click che chiude la pressione lunga non deve segnare il prodotto; quelli da tastiera hanno detail 0.
-    list.addEventListener('click', event => {
-        if (ignoreNextClick && event.detail) event.stopPropagation();
-        ignoreNextClick = false;
-    }, true);
-}
 
 // Render iniziale immediato
 renderItems(latestItems);
