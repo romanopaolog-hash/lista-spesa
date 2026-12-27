@@ -39,6 +39,7 @@ function drawer(open) {
 function clearFamilyView() {
     subscriptions.splice(0).forEach(stop => stop());
     clearMemberProfiles();
+    resetRecipes();
     drawer(false);
     setSyncState(true);
     ownerId = null;
@@ -152,6 +153,7 @@ function openShopping(ref, uid) {
         renderItems(latestItems = snap.val() || {});
         renderFrequentProducts();
     }));
+    subscriptions.push(openRecipes(ref.child('recipes')));
     subscriptions.push(watch(ref.child('hiddenFrequent'), snap => {
         hiddenFrequent = snap.val() || {};
         renderFrequentProducts();
@@ -336,9 +338,25 @@ action(el('copy-link-btn'), async () => {
     await navigator.clipboard.writeText(appLink);
     showInfoModal('Link dell’app copiato.');
 });
+const musePrompt = `Crea un connettore personalizzato chiamato "La nostra spesa" verso il server MCP https://lista-spesa-muse.vercel.app/mcp
+
+Serve a gestire la lista della spesa e le ricette della mia famiglia: leggere, aggiungere, modificare ed eliminare. Usa tutti gli strumenti che il server mette a disposizione.
+
+Accesso OAuth: issuer https://lista-spesa-muse.vercel.app, scope "lista", client pubblico senza secret, PKCE S256.
+
+Non ho un ID cliente, quindi non chiedermelo: ottienilo con la registrazione dinamica. Fai una richiesta POST a https://lista-spesa-muse.vercel.app/register con Content-Type application/json e questo contenuto, mettendo il tuo vero indirizzo di callback OAuth:
+{"client_name": "Muse", "redirect_uris": ["IL_TUO_INDIRIZZO_DI_CALLBACK"]}
+Usa per intero il client_id della risposta.
+
+Poi dammi il link per accedere e autorizzare. Quando ho finito, leggi la lista per controllare che funzioni. Da quel momento usa questo connettore ogni volta che ti chiedo di aggiungere qualcosa alla spesa o di salvare una ricetta, anche da un reel o da un video: in quel caso salva anche la foto del piatto.`;
+action(el('muse-btn'), async () => {
+    await navigator.clipboard.writeText(musePrompt);
+    showInfoModal('Messaggio copiato. Incollalo in una chat con Muse: ti darà un link. Aprilo, accedi con il tuo account di questa app e tocca “Collega Muse”.');
+});
 for (const id of ['pending','app','onboarding']) action(el(id + '-signout-btn'), async () => { await forgetPushOwner().catch(() => {}); await auth.signOut(); });
 
 initProfileEditor();
+initRecipes();
 
 try {
     firebase.initializeApp(firebaseConfig);

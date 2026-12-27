@@ -104,6 +104,41 @@
             }
           }
         },
+        "recipes": {
+          ".read": "auth != null && root.child('users').child(auth.uid).val() === $code && root.child('families').child($code).child('people').child(auth.uid).child('status').val() === 'approved'",
+          "$id": {
+            ".write": "auth != null && root.child('users').child(auth.uid).val() === $code && root.child('families').child($code).child('people').child(auth.uid).child('status').val() === 'approved'",
+            ".validate": "newData.hasChildren(['title'])",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+            },
+            "servings": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "ingredients": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 8000"
+            },
+            "steps": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20000"
+            },
+            "photo": {
+              ".validate": "newData.isString() && newData.val().matches(/^[-_A-Za-z0-9]{1,40}$/)"
+            },
+            "url": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000 && newData.val().matches(/^https?:\\/\\//)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "recipePhotos": {
+          "$id": {
+            ".read": "auth != null && root.child('users').child(auth.uid).val() === $code && root.child('families').child($code).child('people').child(auth.uid).child('status').val() === 'approved'",
+            ".write": "auth != null && root.child('users').child(auth.uid).val() === $code && root.child('families').child($code).child('people').child(auth.uid).child('status').val() === 'approved'",
+            ".validate": "newData.isString() && newData.val().length <= 420000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/)"
+          }
+        },
         "hiddenFrequent": {
           ".read": "auth != null && root.child('users').child(auth.uid).val() === $code && root.child('families').child($code).child('people').child(auth.uid).child('status').val() === 'approved'",
           "$id": {

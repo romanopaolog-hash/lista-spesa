@@ -14,15 +14,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=semplice">
+    <link rel="stylesheet" href="styles.css?v=ricette">
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';</script>
     <!-- Tutti gli script sono defer: la pagina appare subito e l'ordine resta garantito. -->
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" integrity="sha384-vUeQRrZnYEGSJG28QTRheyEPzsOvJZ7eZtcwAXRYwqdXxbds3zzelpA5IkfJst4T" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" integrity="sha384-8vGoPNF0eSBQDVwYPTtpMBKGLPlwt3i4Fcm0S2n/yBS9Hm/K73f8BEbq5QVm8LGu" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js" integrity="sha384-5WJ99bIYbsJfgaV3f0afj7A8iNn2FA+GRuSjwbC91dcXHPEg2z4sJNBAXXvxr+KN" crossorigin="anonymous"></script>
     <script defer src="firebase-config.js"></script>
-    <script defer src="app.js?v=semplice"></script>
+    <script defer src="app.js?v=ricette"></script>
     <script defer src="profile.js?v=ritaglio-profilo"></script>
+    <script defer src="recipes.js"></script>
     <script defer src="family.js"></script>
     <script defer src="notifications.js"></script>
     <!-- Non servono per accedere: vengono eseguiti per ultimi. -->
@@ -212,13 +213,18 @@
 ══════════════════════════════════════════ -->
 <div id="screen-app" class="screen">
     <main class="container">
+        <div class="header-row">
+            <nav class="view-tabs" aria-label="Sezioni">
+                <button type="button" id="tab-list" aria-current="page">Lista</button>
+                <button type="button" id="tab-recipes">Ricette</button>
+            </nav>
+            <button type="button" id="members-btn" class="icon-btn" aria-label="Menu" title="Menu" aria-controls="members-drawer" aria-expanded="false">
+                <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div id="view-list">
         <header class="app-header">
-            <div class="header-row">
-                <span class="eyebrow">Lista condivisa</span>
-                <button type="button" id="members-btn" class="icon-btn" aria-label="Menu" title="Menu" aria-controls="members-drawer" aria-expanded="false">
-                    <i data-lucide="menu" aria-hidden="true"></i>
-                </button>
-            </div>
             <h1>La nostra spesa</h1>
             <p>Tutti gli aggiornamenti appaiono subito per chi è collegato.</p>
         </header>
@@ -264,6 +270,84 @@
             </div>
             <ul id="bought-list" class="shopping-list"></ul>
         </section>
+        </div>
+
+        <div id="view-recipes" hidden>
+            <div id="recipe-index">
+                <header class="app-header">
+                    <h1>Le nostre ricette</h1>
+                    <p>Dai siti, dai social o scritte da voi.</p>
+                </header>
+                <form id="recipe-start" class="input-section">
+                    <input type="text" id="recipe-input" class="recipe-field" aria-label="Link o nome della ricetta" placeholder="Incolla un link o scrivi il nome" autocomplete="off" enterkeyhint="go">
+                    <button type="submit" class="btn-primary btn-full">Nuova ricetta</button>
+                    <p id="recipe-status" class="recipe-hint" role="status"></p>
+                </form>
+                <ul id="recipe-list" class="recipe-list"></ul>
+            </div>
+
+            <div id="recipe-detail" hidden>
+                <button type="button" class="recipe-back text-action-btn"><i data-lucide="chevron-left" aria-hidden="true"></i> Ricette</button>
+                <p id="recipe-missing" class="empty-state">Ricetta non trovata.</p>
+                <article id="recipe-content">
+                    <div id="recipe-photo" class="recipe-photo recipe-photo-large"></div>
+                    <header class="app-header">
+                        <h1 id="recipe-title"></h1>
+                        <div class="recipe-meta"><span id="recipe-servings"></span><a id="recipe-link" target="_blank" rel="noopener noreferrer"></a></div>
+                    </header>
+                    <section id="recipe-ingredients-section" aria-labelledby="recipe-ingredients-title">
+                        <div class="section-header"><h2 id="recipe-ingredients-title">Ingredienti</h2></div>
+                        <p class="recipe-hint">Togli la spunta a quello che hai già.</p>
+                        <ul id="recipe-ingredients" class="recipe-ingredients"></ul>
+                        <button type="button" id="recipe-add" class="btn-primary btn-full"></button>
+                    </section>
+                    <section id="recipe-steps-section" aria-labelledby="recipe-steps-title">
+                        <div class="section-header"><h2 id="recipe-steps-title">Preparazione</h2></div>
+                        <div id="recipe-steps" class="recipe-steps"></div>
+                    </section>
+                    <div class="recipe-actions">
+                        <button type="button" id="recipe-edit-btn" class="btn-secondary btn-full">Modifica</button>
+                        <button type="button" id="recipe-delete" class="btn-danger-outline btn-full">Elimina</button>
+                    </div>
+                </article>
+            </div>
+
+            <div id="recipe-edit" hidden>
+                <button type="button" class="recipe-back text-action-btn"><i data-lucide="chevron-left" aria-hidden="true"></i> Annulla</button>
+                <header class="app-header"><h1 id="edit-heading">Nuova ricetta</h1></header>
+                <p id="recipe-hint" class="recipe-hint" role="status"></p>
+                <form id="recipe-form" class="auth-form" novalidate>
+                    <div class="photo-edit">
+                        <div id="edit-photo" class="recipe-photo"></div>
+                        <div>
+                            <label class="profile-photo-picker">
+                                <input type="file" id="edit-photo-file" accept="image/jpeg,image/png,image/webp">
+                                <span><i data-lucide="camera" aria-hidden="true"></i> <b id="edit-photo-label">Aggiungi foto</b></span>
+                            </label>
+                            <button type="button" id="edit-photo-remove" class="text-action-btn" hidden>Togli foto</button>
+                        </div>
+                    </div>
+                    <p id="edit-photo-error" class="auth-error" role="alert"></p>
+                    <label class="field-group">Nome
+                        <input type="text" id="edit-title" class="recipe-field" maxlength="160" autocomplete="off">
+                    </label>
+                    <label class="field-group">Porzioni
+                        <input type="text" id="edit-servings" class="recipe-field" maxlength="40" placeholder="Es. 4 persone" autocomplete="off">
+                    </label>
+                    <label class="field-group">Ingredienti, uno per riga
+                        <textarea id="edit-ingredients" class="recipe-field" rows="7" maxlength="8000" placeholder="400 g pomodorini&#10;200 g feta"></textarea>
+                    </label>
+                    <label class="field-group">Preparazione
+                        <textarea id="edit-steps" class="recipe-field" rows="8" maxlength="20000"></textarea>
+                    </label>
+                    <label class="field-group">Link (facoltativo)
+                        <input type="url" id="edit-url" class="recipe-field" maxlength="1000" autocomplete="off">
+                    </label>
+                    <p id="recipe-error" class="auth-error" role="alert"></p>
+                    <button type="submit" class="btn-primary btn-full">Salva ricetta</button>
+                </form>
+            </div>
+        </div>
 
         <!-- Banner Installazione PWA -->
         <div id="install-banner" class="install-banner" style="display:none;" role="region" aria-label="Installa l'app">
@@ -320,6 +404,7 @@
                 <button type="button" class="area-action open-profile"><i data-lucide="user" aria-hidden="true"></i> Il mio profilo</button>
                 <button type="button" class="area-action" id="theme-toggle-btn" role="switch" aria-checked="false"><i data-lucide="moon" aria-hidden="true"></i> <span>Tema scuro</span></button>
                 <button type="button" class="area-action" id="wake-lock-btn" role="switch" aria-checked="false"><i data-lucide="smartphone" aria-hidden="true"></i> <span>Tieni lo schermo acceso</span></button>
+                <button type="button" id="muse-btn" class="area-action"><i data-lucide="message-circle" aria-hidden="true"></i> <span>Collega Muse</span></button>
                 <div id="push-section" hidden>
                     <button type="button" id="push-btn" class="area-action"><i data-lucide="bell" aria-hidden="true"></i> Attiva notifiche su questo dispositivo</button>
                     <p id="push-status" role="status"></p>
