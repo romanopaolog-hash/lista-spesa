@@ -1,0 +1,6 @@
+{
+  "name": "lista-spesa-muse",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "scripts": { "build": "node build.js", "test": "node test.js" }
+}

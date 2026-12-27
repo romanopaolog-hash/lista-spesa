@@ -18,3 +18,4 @@ __pycache__/
 # Node / Build artifacts (if any)
 node_modules/
 dist/
+.vercel/
