@@ -349,10 +349,28 @@ Non ho un ID cliente, quindi non chiedermelo: ottienilo con la registrazione din
 Usa per intero il client_id della risposta.
 
 Poi dammi il link per accedere e autorizzare. Quando ho finito, leggi la lista per controllare che funzioni. Da quel momento usa questo connettore ogni volta che ti chiedo di aggiungere qualcosa alla spesa o di salvare una ricetta, anche da un reel o da un video: in quel caso salva anche la foto del piatto.`;
-action(el('muse-btn'), async () => {
-    await navigator.clipboard.writeText(musePrompt);
-    showInfoModal('Messaggio copiato. Incollalo in una chat con Muse: ti darà un link. Aprilo, accedi con il tuo account di questa app e tocca “Collega Muse”.');
-});
+el('assistant-text').value = musePrompt;
+function setMuseCopied(copied) {
+    el('assistant-copy-step').classList.toggle('done', copied);
+    el('assistant-copy').className = `btn-full ${copied ? 'btn-secondary' : 'btn-primary'}`;
+    el('assistant-copy').textContent = copied ? 'Copia di nuovo' : 'Copia il messaggio';
+    el('assistant-open').className = `btn-full ${copied ? 'btn-primary' : 'btn-secondary'}`;
+}
+el('muse-btn').onclick = () => {
+    setMuseCopied(false);
+    el('assistant-status').textContent = '';
+    el('assistant-text').hidden = true;
+    el('assistant-dialog').showModal();
+};
+el('assistant-close').onclick = () => el('assistant-dialog').close();
+el('assistant-copy').onclick = async () => {
+    let copied = true;
+    try { await navigator.clipboard.writeText(musePrompt); } catch { copied = false; }
+    setMuseCopied(copied);
+    el('assistant-text').hidden = copied;
+    if (!copied) el('assistant-text').select();
+    el('assistant-status').textContent = copied ? '✓ Copiato! Ora passa al punto 2.' : 'Copia non riuscita. Seleziona il testo qui sotto e copialo a mano.';
+};
 for (const id of ['pending','app','onboarding']) action(el(id + '-signout-btn'), async () => { await forgetPushOwner().catch(() => {}); await auth.signOut(); });
 
 initProfileEditor();

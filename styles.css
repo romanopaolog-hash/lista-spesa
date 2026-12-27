@@ -331,13 +331,13 @@ textarea.recipe-field { padding-block: 12px; line-height: 1.5; resize: vertical;
 .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Profilo ---------- */
-#profile-dialog {
+#profile-dialog, #assistant-dialog {
     width: min(420px, calc(100% - 28px)); max-height: 90dvh; padding: 14px var(--gutter) var(--gutter);
     border: 0; border-radius: 20px; background: var(--raised); color: var(--text-color);
 }
-#profile-dialog::backdrop { background: var(--scrim); }
-#profile-dialog .drawer-header { margin-inline-end: -10px; }
-#profile-title { color: var(--title); font: 700 1.5rem/1.2 var(--serif); letter-spacing: -.02em; }
+#profile-dialog::backdrop, #assistant-dialog::backdrop { background: var(--scrim); }
+#profile-dialog .drawer-header, #assistant-dialog .drawer-header { margin-inline-end: -10px; }
+#profile-title, #assistant-title { color: var(--title); font: 700 1.5rem/1.2 var(--serif); letter-spacing: -.02em; }
 #profile-dialog input { min-width: 0; width: 100%; }
 #profile-nickname { height: 52px; padding: 0 16px; font-size: 1.06rem; font-weight: 400; }
 #profile-feedback:empty { display: none; }
@@ -351,6 +351,27 @@ textarea.recipe-field { padding-block: 12px; line-height: 1.5; resize: vertical;
 .profile-photo-picker span { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: var(--soft); color: var(--accent); font-weight: 600; }
 .profile-photo-picker:focus-within span { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 .profile-photo-picker:has(input:disabled) { opacity: .55; }
+
+/* ---------- Collega Muse ---------- */
+.assistant-logo { flex: none; border-radius: 24%; background: #fff; }
+.area-action .assistant-logo { margin-inline-start: -2px; }
+#assistant-title { flex: 1; margin-inline-start: 12px; }
+#assistant-status:empty { display: none; }
+.assistant-steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.assistant-steps li { position: relative; padding: 0 0 20px 44px; counter-increment: step; }
+.assistant-steps li:last-child { padding-bottom: 4px; }
+.assistant-steps li::before {
+    content: counter(step); position: absolute; inset: 0 auto auto 0; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--tint); color: var(--accent); font-weight: 700;
+}
+.assistant-steps li.done::before { content: "✓"; background: var(--accent); color: var(--on-accent); }
+.assistant-steps h3 { padding-top: 3px; font-size: 1.06rem; font-weight: 700; line-height: 1.35; }
+.assistant-steps p { color: var(--text-muted); }
+.assistant-steps .btn-full { margin-top: 10px; }
+.assistant-steps a { text-decoration: none; }
+.assistant-steps a.btn-secondary { color: inherit; }
+#assistant-status { margin-top: 10px; color: var(--accent); font-weight: 700; }
+#assistant-text { width: 100%; margin-top: 10px; padding: 10px; font-size: 1rem; }
 
 /* ---------- Conferme: in basso, vicino al pollice ---------- */
 .modal-overlay {

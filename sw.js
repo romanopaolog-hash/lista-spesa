@@ -1,10 +1,10 @@
-const CACHE_NAME = 'lista-spesa-v23'; // Stesso numero di APP_VERSION in app.js
+const CACHE_NAME = 'lista-spesa-v24'; // Stesso numero di APP_VERSION in app.js
 
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './styles.css?v=ricette',
-    './app.js?v=ricette',
+    './styles.css?v=assistenti',
+    './app.js?v=assistenti',
     './firebase-config.js',
     './recipes.js',
     './family.js',
@@ -14,7 +14,8 @@ const STATIC_ASSETS = [
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
-    './icons/apple-touch-icon.png'
+    './icons/apple-touch-icon.png',
+    './icons/muse.png'
 ];
 
 self.addEventListener('install', (event) => {

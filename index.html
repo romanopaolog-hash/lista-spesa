@@ -14,14 +14,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="styles.css?v=ricette">
+    <link rel="stylesheet" href="styles.css?v=assistenti">
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';</script>
     <!-- Tutti gli script sono defer: la pagina appare subito e l'ordine resta garantito. -->
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" integrity="sha384-vUeQRrZnYEGSJG28QTRheyEPzsOvJZ7eZtcwAXRYwqdXxbds3zzelpA5IkfJst4T" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" integrity="sha384-8vGoPNF0eSBQDVwYPTtpMBKGLPlwt3i4Fcm0S2n/yBS9Hm/K73f8BEbq5QVm8LGu" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js" integrity="sha384-5WJ99bIYbsJfgaV3f0afj7A8iNn2FA+GRuSjwbC91dcXHPEg2z4sJNBAXXvxr+KN" crossorigin="anonymous"></script>
     <script defer src="firebase-config.js"></script>
-    <script defer src="app.js?v=ricette"></script>
+    <script defer src="app.js?v=assistenti"></script>
     <script defer src="profile.js?v=ritaglio-profilo"></script>
     <script defer src="recipes.js"></script>
     <script defer src="family.js"></script>
@@ -404,7 +404,7 @@
                 <button type="button" class="area-action open-profile"><i data-lucide="user" aria-hidden="true"></i> Il mio profilo</button>
                 <button type="button" class="area-action" id="theme-toggle-btn" role="switch" aria-checked="false"><i data-lucide="moon" aria-hidden="true"></i> <span>Tema scuro</span></button>
                 <button type="button" class="area-action" id="wake-lock-btn" role="switch" aria-checked="false"><i data-lucide="smartphone" aria-hidden="true"></i> <span>Tieni lo schermo acceso</span></button>
-                <button type="button" id="muse-btn" class="area-action"><i data-lucide="message-circle" aria-hidden="true"></i> <span>Collega Muse</span></button>
+                <button type="button" id="muse-btn" class="area-action"><img src="icons/muse.png" alt="" class="assistant-logo" width="28" height="28"> <span>Collega Muse</span></button>
                 <div id="push-section" hidden>
                     <button type="button" id="push-btn" class="area-action"><i data-lucide="bell" aria-hidden="true"></i> Attiva notifiche su questo dispositivo</button>
                     <p id="push-status" role="status"></p>
@@ -458,6 +458,35 @@
         <p id="profile-feedback" role="status"></p>
         <button type="submit" id="profile-save" class="btn-primary btn-full" hidden>Salva modifiche</button>
     </form>
+</dialog>
+
+<dialog id="assistant-dialog" aria-labelledby="assistant-title">
+    <div class="drawer-header">
+        <img src="icons/muse.png" alt="" class="assistant-logo" width="40" height="40">
+        <h2 id="assistant-title">Collega Muse</h2>
+        <button type="button" id="assistant-close" class="icon-btn" aria-label="Chiudi istruzioni"><i data-lucide="x" aria-hidden="true"></i></button>
+    </div>
+    <ol class="assistant-steps">
+        <li id="assistant-copy-step">
+            <h3>Copia il messaggio per Muse</h3>
+            <button type="button" id="assistant-copy" class="btn-full"></button>
+            <p id="assistant-status" role="status"></p>
+            <textarea id="assistant-text" rows="4" aria-label="Messaggio da copiare" readonly hidden></textarea>
+        </li>
+        <li>
+            <h3>Incollalo in una chat con Muse</h3>
+            <p>Apri Muse, tieni premuto dove si scrive, tocca Incolla e invia.</p>
+            <a id="assistant-open" class="btn-full" href="https://muse.ai/" target="_blank" rel="noopener">Apri Muse</a>
+        </li>
+        <li>
+            <h3>Accedi e conferma</h3>
+            <p>Muse ti risponde con un link. Aprilo, accedi con l’account che usi in questa app e tocca Collega Muse.</p>
+        </li>
+        <li>
+            <h3>Provalo</h3>
+            <p>Scrivi a Muse: “Aggiungi il latte alla spesa”.</p>
+        </li>
+    </ol>
 </dialog>
 
 <!-- Avviso di nuova versione -->
