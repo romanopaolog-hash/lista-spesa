@@ -35,29 +35,59 @@ function goTo(state, replace = false) {
 }
 
 // Scorrendo di lato si passa da Lista a Ricette e viceversa, ma non da dentro una ricetta.
+// La sezione segue il dito e sfuma; al rilascio lascia il posto all'altra.
 function initSwipe(area) {
-    let start = null;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let start = null, drag = null, leaving = false;
+    const pose = (x, opacity) => ({transform: `translateX(${x}px)`, opacity});
+    const release = () => {
+        const last = drag;
+        start = drag = null;
+        if (last) last.page.style.transform = last.page.style.opacity = '';
+        return last;
+    };
+    const settle = () => {
+        const last = release();
+        if (last && !calm.matches) last.page.animate([last.pose, pose(0, 1)], {duration: 180, easing: 'ease-out'});
+    };
     area.addEventListener('touchstart', event => {
+        settle();
         const {clientX: x, clientY: y} = event.touches[0];
         // Dal bordo dello schermo il telefono usa già questo gesto per tornare indietro.
-        const free = event.touches.length === 1 && x > 24 && x < innerWidth - 24 && !(visualViewport?.scale > 1.01);
+        const free = !leaving && event.touches.length === 1 && x > 24 && x < innerWidth - 24 && !(visualViewport?.scale > 1.01);
         start = free && !event.target.closest('input, textarea, select, .frequent-products') ? {x, y, time: event.timeStamp} : null;
     }, {passive: true});
-    area.addEventListener('touchcancel', () => { start = null; }, {passive: true});
-    area.addEventListener('touchend', event => {
+    area.addEventListener('touchmove', event => {
         if (!start) return;
-        const {clientX, clientY} = event.changedTouches[0];
+        const {clientX, clientY} = event.touches[0];
         const dx = clientX - start.x, dy = clientY - start.y;
-        const quick = event.timeStamp - start.time < 700;
-        start = null;
-        if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
-        const {view = 'list', recipe, edit} = history.state || {};
-        const next = dx < 0 ? 'recipes' : 'list';
-        if (view === next || recipe || edit) return;
-        goTo({view: next}, true);
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            recipeEl('view-' + next).animate([{transform: `translateX(${dx < 0 ? 40 : -40}px)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: 180, easing: 'ease-out'});
+        if (!drag) {
+            if (Math.hypot(dx, dy) < 10) return;
+            const {view = 'list', recipe, edit} = history.state || {};
+            const next = dx < 0 ? 'recipes' : 'list';
+            const held = event.timeStamp - start.time > 400; // Pressione lunga: si sta selezionando il testo.
+            if (held || Math.abs(dx) < Math.abs(dy) * 1.5 || view === next || recipe || edit) { start = null; return; }
+            drag = {page: recipeEl('view-' + view), next, side: Math.sign(dx), from: history.state};
         }
+        drag.x = drag.side * Math.max(0, dx * drag.side);
+        drag.pose = pose(drag.x, 1 - Math.abs(drag.x) / innerWidth);
+        if (!calm.matches) Object.assign(drag.page.style, drag.pose);
+    }, {passive: true});
+    area.addEventListener('touchcancel', settle, {passive: true});
+    area.addEventListener('touchend', () => {
+        if (!drag || Math.abs(drag.x) < 60) return settle();
+        const {page, next, side, from, x, pose: last} = release();
+        if (calm.matches) return goTo({view: next}, true);
+        leaving = true;
+        const exit = page.animate([last, pose(x + side * 40, 0)], {duration: 90, easing: 'ease-in', fill: 'forwards'});
+        exit.onfinish = () => {
+            leaving = false;
+            if (history.state === from) {
+                goTo({view: next}, true);
+                recipeEl('view-' + next).animate([pose(-side * 40, 0), pose(0, 1)], {duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)'});
+            }
+            exit.cancel();
+        };
     }, {passive: true});
 }
 
