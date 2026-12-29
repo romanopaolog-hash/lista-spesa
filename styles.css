@@ -138,8 +138,10 @@ svg.lucide, i[data-lucide] { width: 22px; height: 22px; flex: none; }
 
 /* ---------- Lista ---------- */
 #screen-app.screen-active { display: flex; justify-content: center; }
+/* Lo scorrimento laterale cambia scheda: il browser non deve usarlo per tornare indietro. */
+html, body { overscroll-behavior-x: none; }
 .container {
-    width: 100%; max-width: 600px; min-width: 0;
+    min-height: 100dvh; width: 100%; max-width: 600px; min-width: 0;
     padding: calc(12px + env(safe-area-inset-top)) var(--gutter) calc(32px + env(safe-area-inset-bottom));
 }
 .header-row { display: flex; align-items: center; justify-content: space-between; margin-inline-end: -12px; }

@@ -34,6 +34,33 @@ function goTo(state, replace = false) {
     window.scrollTo(0, 0);
 }
 
+// Scorrendo di lato si passa da Lista a Ricette e viceversa, ma non da dentro una ricetta.
+function initSwipe(area) {
+    let start = null;
+    area.addEventListener('touchstart', event => {
+        const {clientX: x, clientY: y} = event.touches[0];
+        // Dal bordo dello schermo il telefono usa già questo gesto per tornare indietro.
+        const free = event.touches.length === 1 && x > 24 && x < innerWidth - 24 && !(visualViewport?.scale > 1.01);
+        start = free && !event.target.closest('input, textarea, select, .frequent-products') ? {x, y, time: event.timeStamp} : null;
+    }, {passive: true});
+    area.addEventListener('touchcancel', () => { start = null; }, {passive: true});
+    area.addEventListener('touchend', event => {
+        if (!start) return;
+        const {clientX, clientY} = event.changedTouches[0];
+        const dx = clientX - start.x, dy = clientY - start.y;
+        const quick = event.timeStamp - start.time < 700;
+        start = null;
+        if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
+        const {view = 'list', recipe, edit} = history.state || {};
+        const next = dx < 0 ? 'recipes' : 'list';
+        if (view === next || recipe || edit) return;
+        goTo({view: next}, true);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            recipeEl('view-' + next).animate([{transform: `translateX(${dx < 0 ? 40 : -40}px)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: 180, easing: 'ease-out'});
+        }
+    }, {passive: true});
+}
+
 function resetRecipes() {
     recipesRef = null;
     recipes = {};
@@ -352,6 +379,7 @@ function initRecipes() {
     window.addEventListener('popstate', event => showView(event.state));
     recipeEl('tab-list').onclick = () => goTo({view: 'list'}, true);
     recipeEl('tab-recipes').onclick = () => goTo({view: 'recipes'}, true);
+    initSwipe(document.querySelector('#screen-app main'));
     for (const button of document.querySelectorAll('.recipe-back')) button.onclick = () => history.back();
     recipeEl('recipe-start').onsubmit = async event => {
         event.preventDefault();
